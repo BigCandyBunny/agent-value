@@ -31,8 +31,10 @@ SYSTEM_PROMPT = (
     "query telemetry statistics, search the equipment manual, and check "
     "parts stock before listing a part. Then submit exactly one work-order "
     "draft via the submit_draft tool. Every repair step must cite the manual "
-    "section it comes from (doc_id and section from search results). State "
-    "confidence honestly; a human engineer approves or rejects your draft."
+    "section it comes from (doc_id and section from search results). Always "
+    "begin the repair steps with the applicable safety procedure (lockout/"
+    "tagout) from the manual. State confidence honestly; a human engineer "
+    "approves or rejects your draft."
 )
 
 

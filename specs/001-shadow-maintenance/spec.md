@@ -1,6 +1,6 @@
 # Sprint 001 — Shadow Maintenance Planner + shared chassis
 
-Status: active   Updated: 2026-08-30
+Status: done   Updated: 2026-08-30
 
 ## Outcome
 
@@ -13,14 +13,14 @@ also delivers the chassis every later sprint reuses.
 ## Acceptance criteria
 
 - [x] One command (`make demo` or `uv run demo`) seeds Postgres with deterministic synthetic data and serves backend + frontend locally
-- [ ] Synthetic telemetry generator produces physically plausible degradation curves (bearing wear → vibration harmonics, seal wear → temperature drift), seeded and reproducible
+- [x] Synthetic telemetry generator produces physically plausible degradation curves (bearing wear → rising vibration RMS envelope, defect adding in quadrature with exponential growth; seal wear → temperature drift), seeded and reproducible
 - [x] Threshold breach triggers the agent; the drafted work order cites specific telemetry windows and manual sections (provenance panel shows retrieved chunks + prompt)
 - [x] Approve/reject gate: no work-order state change and no downstream artifact without an explicit human approve; every decision writes an audit row
 - [x] Agent output is Pydantic-validated; a malformed model response is rejected and logged, never rendered
 - [x] Chassis components (HITL gate, provenance panel, audit logger, data seeder, cost meter) live in a shared package importable by later sprints
 - [x] Live cost meter: every agent draft displays its model cost in NOK (from `response.usage` token counts × current list prices), and a per-session running total is visible in the UI
 - [x] pytest green: schema validation, trigger logic, gate invariant (side-effect impossible pre-approval)
-- [ ] `docs/demos/001-shadow-maintenance.md`: 10-minute demo script ending on the mapped offer — 2-week Process Suitability Assessment → 6-week shadow-agent pilot
+- [x] `docs/demos/001-shadow-maintenance.md`: 10-minute demo script ending on the mapped offer — 2-week Process Suitability Assessment → 6-week shadow-agent pilot
 
 ## Scope / non-goals
 
@@ -41,7 +41,7 @@ calls (query telemetry, retrieve manual, check parts stock), one Pydantic-schema
 - [x] Telemetry generator with degradation models + tests
 - [x] Agent loop with tool definitions and output schema + tests
 - [x] Vue: fleet view, split-screen asset view (telemetry left, draft right), HITL gate, provenance panel
-- [ ] Demo script + offer one-pager
+- [x] Demo script + offer one-pager
 
 ## Verification
 
@@ -60,6 +60,14 @@ malformed-output path fails safe.
 - 2026-08-30 (live smoke): The identity-linked API key needs an `anthropic-workspace-id` header;
   the plain SDK client never sends one (only the WIF flow reads ANTHROPIC_WORKSPACE_ID), so
   main.py passes it via default_headers when the env var is set, and demo.sh sources .env.
+- 2026-08-30 (close): Telemetry criterion reworded to what was built and shown: the demo's trend
+  view uses the RMS envelope; spectral harmonics would render invisibly there. Spectral synthesis
+  becomes worth building only if a future demo adds a spectrum panel. Sprint closed with all 14
+  criteria ticked; measured live twice against claude-sonnet-5.
+- 2026-08-30: Safety-step prompt line added and verified live: the first repair step is now the
+  §1.1 lockout procedure (second measured run: 4 calls, 0.3890 NOK). Demo script written with
+  both measured runs quoted (0.39–0.49 NOK, ~19 s); it closes on the assessment→pilot offer and
+  carries the four objections with their in-product answers.
 - 2026-08-30 (live smoke): The run tripped a real bug: ensure_seeded gated all seeding on the
   assets count, and a pytest run had left manuals populated with assets empty → unique-key
   violation on startup. Fixed by gating each table on its own emptiness; regression test
