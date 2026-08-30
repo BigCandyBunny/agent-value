@@ -9,7 +9,7 @@ Author: Leif Naess
 
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class _Strict(BaseModel):
@@ -27,16 +27,7 @@ class Scenario(_Strict):
     plant_ids: list[str] | None = None
 
 
-class ExtractionResponse(_Strict):
-    """Exactly one of scenario / clarification_question must be set."""
-
-    scenario: Scenario | None = None
-    clarification_question: str | None = None
-
-    @model_validator(mode="after")
-    def _exactly_one(self) -> "ExtractionResponse":
-        if (self.scenario is None) == (self.clarification_question is None):
-            raise ValueError(
-                "exactly one of scenario or clarification_question must be set"
-            )
-        return self
+# NOTE: extraction submits the flat Scenario directly; clarification is a
+# separate ask_clarification tool. The earlier XOR wrapper (scenario |
+# clarification_question in one schema) confused the live model into nesting
+# the payload — see the 2026-08-30 live-run log entry.

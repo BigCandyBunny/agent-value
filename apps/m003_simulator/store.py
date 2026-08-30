@@ -39,29 +39,32 @@ CREATE TABLE IF NOT EXISTS simulations (
 # The fictional company: two Norwegian plants, different hedging profiles so
 # an energy shock separates them visibly.
 _PLANTS: list[PlantModel] = [
+    # Economics chosen so the baseline is healthily profitable and a 40%
+    # energy spot shock erases most of one quarter's profit — a dramatic but
+    # solvent story (the first cut had a loss-making baseline; see spec log).
     PlantModel(
         plant_id="plant-skien",
         name="Skien Verk",
         quarterly_volume_units=100_000,
-        revenue_per_unit_nok=180.0,
+        revenue_per_unit_nok=200.0,
         energy_mwh_per_unit=0.12,
         hedged_share=0.6,
         hedged_price_nok_mwh=450.0,
         spot_price_nok_mwh=600.0,
         other_var_cost_per_unit_nok=95.0,
-        fixed_cost_quarter_nok=3_000_000.0,
+        fixed_cost_quarter_nok=1_500_000.0,
     ),
     PlantModel(
         plant_id="plant-fredrikstad",
         name="Fredrikstad Verk",
         quarterly_volume_units=60_000,
-        revenue_per_unit_nok=195.0,
+        revenue_per_unit_nok=215.0,
         energy_mwh_per_unit=0.15,
         hedged_share=0.2,
         hedged_price_nok_mwh=460.0,
         spot_price_nok_mwh=600.0,
         other_var_cost_per_unit_nok=101.0,
-        fixed_cost_quarter_nok=2_200_000.0,
+        fixed_cost_quarter_nok=1_000_000.0,
     ),
 ]
 

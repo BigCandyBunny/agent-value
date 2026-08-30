@@ -88,13 +88,7 @@ def test_clarification_flow(db_conn: psycopg.Connection) -> None:
     client = _client(
         [
             response(
-                "tool_use",
-                [
-                    tool_use(
-                        SUBMIT_TOOL,
-                        {"scenario": None, "clarification_question": "How large?"},
-                    )
-                ],
+                "tool_use", [tool_use("ask_clarification", {"question": "How large?"})]
             )
         ]
     )

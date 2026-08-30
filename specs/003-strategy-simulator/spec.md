@@ -12,7 +12,7 @@ seeded numpy Monte Carlo engine. Re-running the same query reproduces the same n
 ## Acceptance criteria
 
 - [x] Synthetic company model: two plants with energy contracts, cost structure, and P&L, seeded
-- [ ] NL query → Pydantic scenario object (shock variable, magnitude, horizon, scope); ambiguous queries produce a clarifying question, not a guess
+- [x] NL query → Pydantic scenario object (shock variable, magnitude, horizon, scope); ambiguous queries produce a clarifying question, not a guess
 - [x] Monte Carlo engine (numpy, ≥5,000 paths, fixed seed) computes distributions; a repeated identical query yields bit-identical statistics
 - [x] Test proving no numeric in the UI originates from LLM text — narration is generated *from* the engine output and every figure in it is cross-checked against engine values
 - [ ] Side-by-side view: baseline vs simulated margins, sensitivity tornado, downloadable summary
@@ -44,6 +44,23 @@ Demo script; pytest; run the same query twice live to show identical output; fee
 show the clarification path.
 
 ## Decisions & learnings (living log)
+
+- 2026-08-30 (live): The live model broke the design four ways before succeeding, each fixed with
+  a regression test — this log entry is demo material. (1) The XOR extraction schema (scenario |
+  clarification in one object) made Sonnet nest the payload; replaced with a flat Scenario submit
+  plus a run-ending ask_clarification tool. (2) The seeded company lost money at baseline
+  (-2.3 MNOK/q) — economics reworked to +3.6 MNOK/q baseline that a 40% shock cuts to +0.7 with
+  P(negative)=25%. (3) The narration guard's parser could not read "3,589,143 NOK" (US grouping)
+  and rejected the model for quoting the exact engine figure; parser now handles comma/dot/space
+  grouping with dual readings for ambiguous "1,234", magnitude-only matching (prose carries
+  direction in words), and half-printed-decimal tolerance so a rounded "2.9 MNOK" passes.
+  (4) "95th percentile" was rejected as an invented figure — percentile labels (5/50/95/90) are
+  structure, now allowed. Also: narration retry feedback must NOT quote the rejected number — the
+  model echoes it back; and rejected drafts are logged truncated for diagnosis.
+- 2026-08-30 (live, final): 5.9 s, 2 calls, **0.0777 NOK** per simulation — the cheapest demo of
+  the suite. Narration passed the guard first try with six engine figures quoted verbatim; the
+  vague query drew a model-authored clarifying question (0.0413 NOK); two live runs returned
+  bit-identical statistics through the full HTTP stack.
 
 - 2026-08-30: Sprint started; engine + extraction + narration guard built TDD (14 engine property
   tests: bit-identical seeds, zero-magnitude == baseline exactly via shared normal draws with the

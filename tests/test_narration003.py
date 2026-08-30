@@ -67,9 +67,54 @@ def test_thousand_separated_full_figures_accepted() -> None:
     validate_narration("The shocked mean is 12 400 000 NOK.", ALLOWED)
 
 
+def test_comma_grouped_figures_accepted() -> None:
+    # Live regression: "3,589,143 NOK" was split into 3,589 + 143 and the
+    # orphan 143 rejected — the narrator had quoted the exact engine figure.
+    allowed = [*ALLOWED, 3_589_143.0]
+    validate_narration("Baseline mean margin is 3,589,143 NOK.", allowed)
+
+
+def test_european_dot_grouped_figures_accepted() -> None:
+    allowed = [*ALLOWED, 3_589_143.0]
+    validate_narration("Grunnlinjen er 3.589.143 kroner.", allowed)
+
+
+def test_ambiguous_single_group_matches_either_reading() -> None:
+    # "1,234" may be 1234 or 1.234 — accept if either reading matches.
+    validate_narration("A shift of 1,234 kNOK.", [*ALLOWED, 1_234_000.0])
+    validate_narration("A factor shift of 1,234.", [*ALLOWED, 1.234])
+
+
 def test_small_structural_integers_allowed() -> None:
     validate_narration("Across 2 plants over 4 quarters.", ALLOWED)
 
 
+def test_percentile_labels_allowed() -> None:
+    # Live regression: "the 5th-95th percentile range (a 90% interval)" names
+    # the output's own structure, not an invented figure.
+    validate_narration(
+        "The 5th to 95th percentile range spans a 90% interval.", ALLOWED
+    )
+
+
 def test_number_free_narration_passes() -> None:
     validate_narration("Margins fall materially under this shock.", ALLOWED)
+
+
+def test_direction_in_words_magnitude_in_figure() -> None:
+    # Live regression: delta_mean is -1.8 MNOK; prose says "falls by 1.8 MNOK"
+    # with a positive token. Sign lives in the words, magnitude in the figure.
+    validate_narration("The margin falls by 1.8 MNOK.", ALLOWED)
+
+
+def test_one_decimal_rounding_of_awkward_figure_passes() -> None:
+    # Live regression: -2 876 630 rounds to "2.9 MNOK" — 0.8% off, but within
+    # half a unit in the last printed decimal place.
+    allowed = [*ALLOWED, -2_876_630.0]
+    validate_narration("Margins fall by 2.9 MNOK under this shock.", allowed)
+
+
+def test_wrong_figure_still_rejected_despite_rounding_tolerance() -> None:
+    allowed = [*ALLOWED, -2_876_630.0]
+    with pytest.raises(NarrationRejected):
+        validate_narration("Margins fall by 3.1 MNOK.", allowed)

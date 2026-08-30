@@ -10,6 +10,7 @@ Author: Leif Naess
 import json
 import logging
 from dataclasses import asdict, dataclass
+from typing import Any
 
 import psycopg
 
@@ -19,7 +20,7 @@ from apps.m003_simulator.narration import (
     allowed_figures,
     validate_narration,
 )
-from apps.m003_simulator.schemas import ExtractionResponse
+from apps.m003_simulator.schemas import Scenario
 from apps.m003_simulator.store import load_plants, record_simulation
 from chassis.agentio import MalformedAgentOutput
 from chassis.agentloop import (
@@ -28,6 +29,7 @@ from chassis.agentloop import (
     AgentRefusedError,
     LLMClient,
     StepCost,
+    ToolDef,
 )
 from chassis.audit import record_agent_step, record_rejected_run
 from chassis.costs import CostMeter, TokenUsage
@@ -40,8 +42,9 @@ EXTRACTION_PROMPT = (
     "You translate an executive's strategy question into a structured "
     "simulation scenario for a deterministic Monte Carlo engine. You never "
     "estimate outcomes yourself. If the query names a shock you can map to "
-    "the schema, submit the scenario. If it is ambiguous (no magnitude, an "
-    "unknown plant, an unsupported variable), submit a clarification_question "
+    "the submit_draft schema, call submit_draft with the scenario fields "
+    "directly. If it is ambiguous (no magnitude, an unknown plant, an "
+    "unsupported variable), call ask_clarification with one question "
     "instead — never guess. Company plants: {plants}."
 )
 
@@ -49,9 +52,44 @@ NARRATION_PROMPT = (
     "Write a 3-5 sentence executive summary of this simulation in plain "
     "business language. Use ONLY the figures listed below, verbatim (you may "
     "round to the same precision shown, use MNOK, or express the probability "
-    "in percent). Do not compute or introduce any other number.\n\n"
+    "in percent). Do not derive any new number: no differences, ratios, "
+    "averages, per-unit values, or percentage changes you compute yourself — "
+    "every number in your text must appear in the figures list. A summary "
+    "with fewer numbers is better than one with an unlisted number.\n\n"
     "Scenario: {scenario}\nFigures:\n{figures}"
 )
+
+
+class ClarificationRequested(Exception):
+    """Control flow: the extraction agent asked instead of guessing."""
+
+    def __init__(self, question: str) -> None:
+        super().__init__(question)
+        self.question = question
+
+
+def _clarify_tool() -> ToolDef:
+    """The run-ending clarification tool.
+
+    Author: Leif Naess
+    """
+
+    def fn(tool_input: dict[str, Any]) -> str:
+        raise ClarificationRequested(str(tool_input["question"]))
+
+    return ToolDef(
+        name="ask_clarification",
+        description=(
+            "Ask the executive one clarifying question when the query is "
+            "ambiguous. Calling this ends the run — no simulation happens."
+        ),
+        input_schema={
+            "type": "object",
+            "properties": {"question": {"type": "string"}},
+            "required": ["question"],
+        },
+        fn=fn,
+    )
 
 
 @dataclass(frozen=True)
@@ -90,36 +128,33 @@ def run_simulation(
     """
     plants = load_plants(conn)
     plants_desc = ", ".join(f"{p.plant_id} ({p.name})" for p in plants)
-    loop: AgentLoop[ExtractionResponse] = AgentLoop(
+    loop: AgentLoop[Scenario] = AgentLoop(
         client=client,
         model=model,
         meter=meter,
-        tools=[],
-        output_schema=ExtractionResponse,
+        tools=[_clarify_tool()],
+        output_schema=Scenario,
         system_prompt=EXTRACTION_PROMPT.format(plants=plants_desc),
     )
     try:
         extraction = loop.run(query)
+    except ClarificationRequested as exc:
+        _record_steps(conn, model, loop.last_steps)
+        return RunOutcome(
+            kind="clarification",
+            simulation_id=None,
+            result=None,
+            narration=None,
+            clarification_question=exc.question,
+            steps=loop.last_steps,
+        )
     except MalformedAgentOutput as exc:
         logger.exception("scenario extraction rejected")
         record_rejected_run(conn, "simulation", str(exc), model, loop.last_steps)
         raise
     steps = list(extraction.steps)
 
-    if extraction.draft.clarification_question is not None:
-        _record_steps(conn, model, steps)
-        return RunOutcome(
-            kind="clarification",
-            simulation_id=None,
-            result=None,
-            narration=None,
-            clarification_question=extraction.draft.clarification_question,
-            steps=steps,
-        )
-
-    scenario = extraction.draft.scenario
-    if scenario is None:  # unreachable per schema validator; belt and braces
-        raise MalformedAgentOutput("extraction carried neither scenario nor question")
+    scenario = extraction.draft
     spec = ScenarioSpec(
         shock_variable=scenario.shock_variable,
         magnitude=scenario.magnitude,
@@ -146,10 +181,37 @@ def run_simulation(
     steps.append(narration_step)
     try:
         validate_narration(narration, allowed)
-    except NarrationRejected as exc:
-        logger.exception("narration rejected")
-        record_rejected_run(conn, "simulation", str(exc), model, steps)
-        raise
+    except NarrationRejected as first_rejection:
+        # One retry with the rejection fed back — the guard stays hard, the
+        # narrator gets a second chance to comply. The feedback deliberately
+        # does NOT quote the offending number: the first retry attempt echoed
+        # it back ("...removed the X reference") and was rejected again.
+        logger.warning(
+            "narration rejected once (%s), draft was: %.300s",
+            first_rejection,
+            narration,
+        )
+        narration, retry_step = _call_text(
+            client,
+            model,
+            meter,
+            NARRATION_PROMPT.format(
+                scenario=json.dumps(asdict(spec)), figures=figures_text
+            )
+            + (
+                "\n\nYour previous draft was rejected because it contained a "
+                "number that is not in the figures list (a derived or invented "
+                "value). Rewrite the summary using only figures from the list, "
+                "and do not refer to the rejected number in any way."
+            ),
+        )
+        steps.append(retry_step)
+        try:
+            validate_narration(narration, allowed)
+        except NarrationRejected as exc:
+            logger.exception("narration rejected twice")
+            record_rejected_run(conn, "simulation", str(exc), model, steps)
+            raise
 
     simulation_id = record_simulation(
         conn, query, asdict(spec), asdict(result), narration

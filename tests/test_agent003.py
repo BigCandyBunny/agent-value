@@ -19,13 +19,10 @@ from chassis.costs import CostMeter
 from tests.fakes import FakeClient, response, text_block, tool_use
 
 SCENARIO: dict[str, Any] = {
-    "scenario": {
-        "shock_variable": "energy_spot_price",
-        "magnitude": 0.4,
-        "horizon_quarters": 1,
-        "plant_ids": None,
-    },
-    "clarification_question": None,
+    "shock_variable": "energy_spot_price",
+    "magnitude": 0.4,
+    "horizon_quarters": 1,
+    "plant_ids": None,
 }
 
 VALID_NARRATION = (
@@ -91,12 +88,8 @@ def test_ambiguous_query_returns_clarification_and_runs_no_engine(
                 "tool_use",
                 [
                     tool_use(
-                        SUBMIT_TOOL,
-                        {
-                            "scenario": None,
-                            "clarification_question": "Which plant, and how large "
-                            "an increase?",
-                        },
+                        "ask_clarification",
+                        {"question": "Which plant, and how large an increase?"},
                     )
                 ],
             )
@@ -106,18 +99,21 @@ def test_ambiguous_query_returns_clarification_and_runs_no_engine(
     assert outcome.kind == "clarification"
     assert outcome.clarification_question is not None
     assert outcome.result is None
+    assert len(outcome.steps) == 1
     with company.cursor() as cur:
         cur.execute("SELECT COUNT(*) FROM simulations")
         row = cur.fetchone()
+        cur.execute("SELECT COUNT(*) FROM agent_steps")
+        steps_row = cur.fetchone()
     assert row is not None and row[0] == 0
+    assert steps_row is not None and steps_row[0] == 1
 
 
-def test_extraction_with_both_fields_is_malformed(company: psycopg.Connection) -> None:
-    both = {
-        "scenario": SCENARIO["scenario"],
-        "clarification_question": "also asking?",
-    }
-    client = FakeClient([response("tool_use", [tool_use(SUBMIT_TOOL, both)])])
+def test_wrapped_scenario_is_malformed(company: psycopg.Connection) -> None:
+    # Regression from the first live run: the model wrapped the scenario in an
+    # extra {"scenario": {...}} envelope; extra keys must reject, not pass.
+    wrapped = {"scenario": SCENARIO}
+    client = FakeClient([response("tool_use", [tool_use(SUBMIT_TOOL, wrapped)])])
     with pytest.raises(MalformedAgentOutput):
         run_simulation(company, client, _meter(), "shock it")
     with company.cursor() as cur:
@@ -128,10 +124,35 @@ def test_extraction_with_both_fields_is_malformed(company: psycopg.Connection) -
     assert row is not None and row[0] == 1
 
 
+def test_narration_retry_recovers_from_one_rejection(
+    company: psycopg.Connection,
+) -> None:
+    # Live pattern: the first narration derives a figure; the retry, fed the
+    # rejection, succeeds. Three metered calls, run stored.
+    client = FakeClient(
+        [
+            response("tool_use", [tool_use(SUBMIT_TOOL, SCENARIO)]),
+            response("end_turn", [text_block("Margins fall by 9.87 MNOK.")]),
+            response("end_turn", [text_block(VALID_NARRATION)]),
+        ]
+    )
+    outcome = run_simulation(company, client, _meter(), "simulate a 40% energy shock")
+    assert outcome.kind == "simulation"
+    assert outcome.narration == VALID_NARRATION
+    assert len(outcome.steps) == 3
+
+
 def test_narration_with_invented_figure_rejected_and_not_stored(
     company: psycopg.Connection,
 ) -> None:
-    client = _happy_client("Margins fall by exactly 9.87 MNOK, trust me.")
+    bad = "Margins fall by exactly 9.87 MNOK, trust me."
+    client = FakeClient(
+        [
+            response("tool_use", [tool_use(SUBMIT_TOOL, SCENARIO)]),
+            response("end_turn", [text_block(bad)]),
+            response("end_turn", [text_block(bad)]),
+        ]
+    )
     with pytest.raises(NarrationRejected):
         run_simulation(company, client, _meter(), "simulate a 40% energy shock")
     with company.cursor() as cur:
@@ -145,8 +166,8 @@ def test_narration_with_invented_figure_rejected_and_not_stored(
         steps = cur.fetchone()
     assert sims is not None and sims[0] == 0
     assert audits is not None and audits[0] == 1
-    # Both calls cost money and both are logged.
-    assert steps is not None and steps[0] == 2
+    # All three calls (extraction + narration + retry) cost money; all logged.
+    assert steps is not None and steps[0] == 3
 
 
 def test_empty_company_refuses_to_simulate(db_conn: psycopg.Connection) -> None:
