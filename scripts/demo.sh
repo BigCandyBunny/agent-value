@@ -5,6 +5,15 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+# Pick up local secrets/config (.env is gitignored): ANTHROPIC_API_KEY,
+# ANTHROPIC_WORKSPACE_ID (identity-linked keys), AGENT_VALUE_USD_NOK.
+if [[ -f .env ]]; then
+  set -a
+  # shellcheck disable=SC1091
+  . ./.env
+  set +a
+fi
+
 if [[ -z "${AGENT_VALUE_USD_NOK:-}" ]]; then
   echo "AGENT_VALUE_USD_NOK is not set — export today's USD->NOK rate first," >&2
   echo "e.g.  export AGENT_VALUE_USD_NOK=10.4" >&2

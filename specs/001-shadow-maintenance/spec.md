@@ -14,11 +14,11 @@ also delivers the chassis every later sprint reuses.
 
 - [x] One command (`make demo` or `uv run demo`) seeds Postgres with deterministic synthetic data and serves backend + frontend locally
 - [ ] Synthetic telemetry generator produces physically plausible degradation curves (bearing wear → vibration harmonics, seal wear → temperature drift), seeded and reproducible
-- [ ] Threshold breach triggers the agent; the drafted work order cites specific telemetry windows and manual sections (provenance panel shows retrieved chunks + prompt)
-- [ ] Approve/reject gate: no work-order state change and no downstream artifact without an explicit human approve; every decision writes an audit row
+- [x] Threshold breach triggers the agent; the drafted work order cites specific telemetry windows and manual sections (provenance panel shows retrieved chunks + prompt)
+- [x] Approve/reject gate: no work-order state change and no downstream artifact without an explicit human approve; every decision writes an audit row
 - [x] Agent output is Pydantic-validated; a malformed model response is rejected and logged, never rendered
 - [x] Chassis components (HITL gate, provenance panel, audit logger, data seeder, cost meter) live in a shared package importable by later sprints
-- [ ] Live cost meter: every agent draft displays its model cost in NOK (from `response.usage` token counts × current list prices), and a per-session running total is visible in the UI
+- [x] Live cost meter: every agent draft displays its model cost in NOK (from `response.usage` token counts × current list prices), and a per-session running total is visible in the UI
 - [x] pytest green: schema validation, trigger logic, gate invariant (side-effect impossible pre-approval)
 - [ ] `docs/demos/001-shadow-maintenance.md`: 10-minute demo script ending on the mapped offer — 2-week Process Suitability Assessment → 6-week shadow-agent pilot
 
@@ -37,10 +37,10 @@ calls (query telemetry, retrieve manual, check parts stock), one Pydantic-schema
 
 ## Tasks
 
-- [ ] Chassis: Postgres schema (assets, telemetry, drafts, decisions, audit), seeder, agent-step logger
-- [ ] Telemetry generator with degradation models + tests
-- [ ] Agent loop with tool definitions and output schema + tests
-- [ ] Vue: fleet view, split-screen asset view (telemetry left, draft right), HITL gate, provenance panel
+- [x] Chassis: Postgres schema (assets, telemetry, drafts, decisions, audit), seeder, agent-step logger
+- [x] Telemetry generator with degradation models + tests
+- [x] Agent loop with tool definitions and output schema + tests
+- [x] Vue: fleet view, split-screen asset view (telemetry left, draft right), HITL gate, provenance panel
 - [ ] Demo script + offer one-pager
 
 ## Verification
@@ -49,6 +49,22 @@ calls (query telemetry, retrieve manual, check parts stock), one Pydantic-schema
 malformed-output path fails safe.
 
 ## Decisions & learnings (living log)
+
+- 2026-08-30 (live smoke): First real run against claude-sonnet-5. Measured: 19 s wall, 5 API
+  calls, **0.4940 NOK** per draft at FX 10.4 — the öre-per-draft pitch number is now measured, not
+  estimated. The agent found the injected bearing-wear fault, ran a visible differential diagnosis
+  (queried two telemetry windows; searched imbalance and misalignment before concluding), cited
+  real manual sections on every step, stock-checked SKF-6205, confidence 0.72. Gap for the demo
+  script: it skipped the §1.1 lockout step — add "always begin with the applicable safety
+  procedure" to the system prompt before the demo.
+- 2026-08-30 (live smoke): The identity-linked API key needs an `anthropic-workspace-id` header;
+  the plain SDK client never sends one (only the WIF flow reads ANTHROPIC_WORKSPACE_ID), so
+  main.py passes it via default_headers when the env var is set, and demo.sh sources .env.
+- 2026-08-30 (live smoke): The run tripped a real bug: ensure_seeded gated all seeding on the
+  assets count, and a pytest run had left manuals populated with assets empty → unique-key
+  violation on startup. Fixed by gating each table on its own emptiness; regression test
+  `test_ensure_seeded_repairs_partial_state`. The live path finds what the suite cannot — that is
+  the argument for this criterion existing.
 
 - 2026-08-30: Sprints run sequentially on one chassis, not as five parallel builds — a one-person
   consultancy cannot maintain five stacks, and "one person, five apps, one chassis" is itself the

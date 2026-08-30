@@ -9,6 +9,7 @@ from decimal import Decimal
 import anthropic
 import psycopg
 from fastapi import FastAPI
+from psycopg import sql
 
 from apps.m001_maintenance.agent import DEFAULT_MODEL
 from apps.m001_maintenance.api import ApiSettings, create_app
@@ -48,16 +49,34 @@ def ensure_seeded(conn: psycopg.Connection) -> None:
     """
     init_schema(conn)
     init_app_schema(conn)
+    # Gate each table on its own emptiness — a partial state (e.g. a test run
+    # leaving manuals populated with assets empty) must be repaired, not
+    # tripped over.
+    if _table_empty(conn, "assets"):
+        seed_assets(conn, DEMO_FLEET, duration_hours=72, dt_minutes=10, seed=2026)
+    if _table_empty(conn, "manuals"):
+        seed_manual_corpus(conn)
+    if _table_empty(conn, "parts_stock"):
+        seed_parts(conn)
+
+
+def _table_empty(conn: psycopg.Connection, table: str) -> bool:
+    """True when the table holds no rows.
+
+    Args:
+        conn: Open connection.
+        table: Table name from the fixed schema (never user input).
+
+    Author: Leif Naess
+    """
+    if table not in {"assets", "manuals", "parts_stock"}:
+        raise ValueError(f"unexpected table {table!r}")
     with conn.cursor() as cur:
-        cur.execute("SELECT COUNT(*) FROM assets")
+        cur.execute(sql.SQL("SELECT COUNT(*) FROM {}").format(sql.Identifier(table)))
         row = cur.fetchone()
     if row is None:
         raise RuntimeError("COUNT query produced no row")
-    if int(row[0]) > 0:
-        return
-    seed_assets(conn, DEMO_FLEET, duration_hours=72, dt_minutes=10, seed=2026)
-    seed_manual_corpus(conn)
-    seed_parts(conn)
+    return int(row[0]) == 0
 
 
 def create_demo_app() -> FastAPI:
@@ -89,8 +108,18 @@ def create_demo_app() -> FastAPI:
         ensure_seeded(conn)
     settings = ApiSettings(
         conn_factory=lambda: psycopg.connect(dsn),
-        client_factory=anthropic.Anthropic,
+        client_factory=_client_factory,
         usd_to_nok=Decimal(fx),
         model=model,
     )
     return create_app(settings)
+
+
+def _client_factory() -> anthropic.Anthropic:
+    """Anthropic client; identity-linked keys need a workspace header."""
+    workspace = os.environ.get("ANTHROPIC_WORKSPACE_ID")
+    if workspace:
+        return anthropic.Anthropic(
+            default_headers={"anthropic-workspace-id": workspace}
+        )
+    return anthropic.Anthropic()
