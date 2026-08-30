@@ -1,6 +1,6 @@
 # Sprint 005 — Retiring-Operator Knowledge Capture
 
-Status: active   Updated: 2026-08-30
+Status: done   Updated: 2026-08-30
 
 ## Outcome
 
@@ -17,8 +17,8 @@ answer, which becomes the agenda for the next interview.
 - [x] Junior-tech question → answer citing transcript passages; every planted knowledge item is retrievable by a natural question (recall test)
 - [x] A question outside the captured knowledge yields "not captured" + an entry in the gap report — never an invented procedure (test with out-of-corpus questions)
 - [x] Gap report renders as a proposed interview agenda
-- [ ] pytest green; `docs/demos/005-knowledge-capture.md` demo script ending on the mapped offer — knowledge-capture pilot: interview program + deployed assistant for one crew
-- [ ] Demo script addresses the works-council/GDPR question head-on: knowledge about assets, not surveillance of people; no performance metrics on individuals
+- [x] pytest green; `docs/demos/005-knowledge-capture.md` demo script ending on the mapped offer — knowledge-capture pilot: interview program + deployed assistant for one crew
+- [x] Demo script addresses the works-council/GDPR question head-on: knowledge about assets, not surveillance of people; no performance metrics on individuals
 
 ## Scope / non-goals
 
@@ -39,13 +39,20 @@ it, watch it decline and queue the question.
 - [x] Q&A loop with citation schema, refusal path + recall/refusal tests
 - [x] Gap report generator
 - [x] Vue: knowledge browser per asset, Q&A view with span popovers, gap agenda
-- [ ] Demo script + offer one-pager
+- [x] Demo script + offer one-pager
 
 ## Verification
 
 Demo script; pytest; live out-of-corpus question to show the refusal path.
 
 ## Decisions & learnings (living log)
+
+- 2026-08-30 (close): Sprint closed, all criteria ticked — and with it the five-demo suite. The
+  demo script answers the works-council/GDPR question **before** it is asked (assets not people,
+  no individual metrics, council in the pilot design meeting by default) because that answer,
+  not the AI, decides deployability in a Nordic plant; the refusal is staged as the trust moment
+  and the gap agenda as the product; the close is the one-crew knowledge-capture pilot. Fifth
+  app on the chassis, one day of sessions, zero live findings.
 
 - 2026-08-30 (live): The first sprint with **zero live findings** — every guard built from
   001–004's lessons held and none fired. All three transcripts ingested first try (14.5/13.3/9.0
