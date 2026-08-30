@@ -3,7 +3,6 @@
 Author: Leif Naess
 """
 
-import json
 import logging
 import uuid
 from dataclasses import asdict
@@ -16,7 +15,7 @@ from apps.m001_maintenance.schemas import WorkOrderDraft
 from apps.m001_maintenance.trigger import Breach
 from chassis.agentio import MalformedAgentOutput
 from chassis.agentloop import AgentLoop, AgentResult, LLMClient, ToolDef
-from chassis.audit import create_draft, record_agent_step
+from chassis.audit import create_draft, record_agent_step, record_rejected_run
 from chassis.costs import CostMeter
 
 logger = logging.getLogger(__name__)
@@ -174,18 +173,7 @@ def diagnose_breach(
         result = loop.run(prompt)
     except MalformedAgentOutput as exc:
         logger.exception("agent submission rejected for %s", breach.asset_id)
-        with conn.cursor() as cur:
-            cur.execute(
-                "INSERT INTO audit_log (event_type, ref_id, detail) "
-                "VALUES (%s, %s, %s)",
-                (
-                    "agent_output_rejected",
-                    breach.asset_id,
-                    json.dumps({"error": str(exc)[:500]}),
-                ),
-            )
-        conn.commit()
-        _record_steps(conn, model, loop)
+        record_rejected_run(conn, breach.asset_id, str(exc), model, loop.last_steps)
         raise
     draft_id = create_draft(
         conn,
@@ -196,9 +184,3 @@ def diagnose_breach(
     for step in result.steps:
         record_agent_step(conn, model, step.usage, step.cost_nok, draft_id=draft_id)
     return draft_id, result
-
-
-def _record_steps(conn: psycopg.Connection, model: str, loop: AgentLoop[Any]) -> None:
-    """Persist steps from a failed run — the calls cost money either way."""
-    for step in loop.last_steps:
-        record_agent_step(conn, model, step.usage, step.cost_nok, draft_id=None)

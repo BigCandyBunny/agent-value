@@ -10,11 +10,14 @@ Author: Leif Naess
 import json
 import uuid
 from decimal import Decimal
-from typing import Literal, get_args
+from typing import TYPE_CHECKING, Literal, get_args
 
 import psycopg
 
 from chassis.costs import TokenUsage
+
+if TYPE_CHECKING:
+    from chassis.agentloop import StepCost
 
 DecisionAction = Literal["approved", "rejected"]
 
@@ -29,7 +32,7 @@ class AlreadyDecidedError(Exception):
 
 def create_draft(
     conn: psycopg.Connection,
-    asset_id: str,
+    subject_id: str,
     payload: dict[str, object],
     provenance: dict[str, object] | None = None,
 ) -> uuid.UUID:
@@ -37,7 +40,8 @@ def create_draft(
 
     Args:
         conn: Open connection; committed on success.
-        asset_id: Asset the draft belongs to.
+        subject_id: What the draft is about — an asset ID, a commodity code,
+            whatever the app's domain names its subjects.
         payload: Schema-validated draft content (validate before calling).
         provenance: Prompts and tool traffic that produced the draft.
 
@@ -48,9 +52,9 @@ def create_draft(
     """
     with conn.cursor() as cur:
         cur.execute(
-            "INSERT INTO drafts (asset_id, payload, provenance) "
+            "INSERT INTO drafts (subject_id, payload, provenance) "
             "VALUES (%s, %s, %s) RETURNING draft_id",
-            (asset_id, json.dumps(payload), json.dumps(provenance or {})),
+            (subject_id, json.dumps(payload), json.dumps(provenance or {})),
         )
         row = cur.fetchone()
         if row is None:
@@ -58,7 +62,7 @@ def create_draft(
         draft_id: uuid.UUID = row[0]
         cur.execute(
             "INSERT INTO audit_log (event_type, ref_id, detail) VALUES (%s, %s, %s)",
-            ("draft_created", str(draft_id), json.dumps({"asset_id": asset_id})),
+            ("draft_created", str(draft_id), json.dumps({"subject_id": subject_id})),
         )
     conn.commit()
     return draft_id
@@ -119,6 +123,37 @@ def record_decision(
         conn.rollback()
         raise
     conn.commit()
+
+
+def record_rejected_run(
+    conn: psycopg.Connection,
+    ref_id: str,
+    error: str,
+    model: str,
+    steps: list["StepCost"],
+) -> None:
+    """Audit a run whose submission failed validation, and log its cost.
+
+    The rejected payload itself is never stored or rendered — only the error
+    text. The API calls still cost money, so every step is recorded.
+
+    Args:
+        conn: Open connection; committed on success.
+        ref_id: What the failed run was about (asset ID, commodity, …).
+        error: Validation error text (truncated).
+        model: Claude model ID used.
+        steps: Per-call usage and cost from the failed loop.
+
+    Author: Leif Naess
+    """
+    with conn.cursor() as cur:
+        cur.execute(
+            "INSERT INTO audit_log (event_type, ref_id, detail) VALUES (%s, %s, %s)",
+            ("agent_output_rejected", ref_id, json.dumps({"error": error[:500]})),
+        )
+    conn.commit()
+    for step in steps:
+        record_agent_step(conn, model, step.usage, step.cost_nok, draft_id=None)
 
 
 def record_agent_step(

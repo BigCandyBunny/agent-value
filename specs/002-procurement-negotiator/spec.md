@@ -1,6 +1,6 @@
 # Sprint 002 — Imperative-Shell Procurement Negotiator
 
-Status: draft   Updated: 2026-08-30
+Status: active   Updated: 2026-08-30
 
 ## Outcome
 
@@ -12,9 +12,9 @@ the winning bid; the audit trail shows every draft and every gate decision.
 
 ## Acceptance criteria
 
-- [ ] Synthetic supplier registry (~50 vendors) with price, lead time, certifications, and an ESG/transparency flag modelled on Åpenhetsloven due-diligence status
+- [x] Synthetic supplier registry (~50 vendors) with price, lead time, certifications, and an ESG/transparency flag modelled on Åpenhetsloven due-diligence status
 - [ ] Shortage trigger → agent produces a ranked bid set with drafted outreach emails per vendor (drafts rendered, nothing sent)
-- [ ] Gate invariant proven by test: no code path lets the agent mark a bid acceptable when the Postgres constraint check fails — including a test that feeds the agent a "great price, failed ESG" bid and asserts rejection
+- [x] Gate invariant proven by test: no code path lets the agent mark a bid acceptable when the Postgres constraint check fails — including a test that feeds the agent a "great price, failed ESG" bid and asserts rejection
 - [ ] Negotiation-tree view shows parallel vendor threads with per-thread provenance
 - [ ] Reuses chassis HITL gate, audit logger, and seeder unchanged (any chassis change is logged here and back-ported)
 - [ ] pytest green; `docs/demos/002-procurement-negotiator.md` demo script ending on the mapped offer — procurement shadow pilot for one commodity class
@@ -47,3 +47,19 @@ gate live.
 
 - 2026-08-30: ESG/transparency screening promoted from decoration to the demo's centrepiece —
   Åpenhetsloven accountability is a Norwegian buying trigger the generic source notes undersell.
+- 2026-08-30: Sprint started. Chassis changed and back-ported (the spec anticipated this):
+  `drafts.asset_id` → generic `subject_id` (001's drafts were asset-bound; 002's subjects are
+  commodities), and the rejected-run bookkeeping (audit row + step costs, payload never stored)
+  extracted to `chassis.audit.record_rejected_run` — 001 refactored onto it, full suite green
+  (99). 001's API JSON kept `asset_id` as a key, so its frontend is untouched.
+- 2026-08-30: Gate design decisions, each with an adversarial test: verdicts are computed from
+  the registry row and constraints table, never from agent claims — the proposal schema forbids
+  a `gate_verdict` field, so a forged verdict is rejected at validation; code (not the agent)
+  selects the winner as the first gate-passing bid in the agent's ranking — the test plants the
+  ESG-flagged cheapest bid at rank 1 and asserts it is not selected; a missing constraints row
+  raises (absence is not permission); ESG status 'unknown' fails a verified-required commodity
+  (absence is not verification); price exactly at max passes, one øre over fails.
+- 2026-08-30: Registry: 6 hand-planted fictional suppliers the demo narrates (legit winner,
+  cheapest-but-flagged, slow, uncertified, fast-premium, unknown-ESG) + 45 deterministic
+  generated rows; constraints per commodity in Postgres (SKF-6205: ≤800 NOK, ≤14 d, ISO9001,
+  ESG verified).

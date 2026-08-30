@@ -183,7 +183,7 @@ def create_app(settings: ApiSettings) -> FastAPI:
     @app.get("/api/drafts")
     def list_drafts(conn: Conn, status: str | None = None) -> list[dict[str, Any]]:
         query = (
-            "SELECT draft_id, asset_id, status, created_at FROM drafts "
+            "SELECT draft_id, subject_id, status, created_at FROM drafts "
             "WHERE (%s::text IS NULL OR status = %s) ORDER BY created_at DESC"
         )
         with conn.cursor() as cur:
@@ -203,7 +203,7 @@ def create_app(settings: ApiSettings) -> FastAPI:
     def get_draft(draft_id: uuid.UUID, conn: Conn) -> dict[str, Any]:
         with conn.cursor() as cur:
             cur.execute(
-                "SELECT asset_id, payload, provenance, status, created_at "
+                "SELECT subject_id, payload, provenance, status, created_at "
                 "FROM drafts WHERE draft_id = %s",
                 (draft_id,),
             )

@@ -24,7 +24,7 @@ CREATE TABLE IF NOT EXISTS telemetry (
 
 CREATE TABLE IF NOT EXISTS drafts (
     draft_id    uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-    asset_id    text NOT NULL REFERENCES assets(asset_id),
+    subject_id  text NOT NULL,
     payload     jsonb NOT NULL,
     provenance  jsonb NOT NULL DEFAULT '{}'::jsonb,
     status      text NOT NULL DEFAULT 'pending'
