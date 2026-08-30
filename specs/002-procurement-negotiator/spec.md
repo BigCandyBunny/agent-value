@@ -13,10 +13,10 @@ the winning bid; the audit trail shows every draft and every gate decision.
 ## Acceptance criteria
 
 - [x] Synthetic supplier registry (~50 vendors) with price, lead time, certifications, and an ESG/transparency flag modelled on Åpenhetsloven due-diligence status
-- [ ] Shortage trigger → agent produces a ranked bid set with drafted outreach emails per vendor (drafts rendered, nothing sent)
+- [x] Shortage trigger → agent produces a ranked bid set with drafted outreach emails per vendor (drafts rendered, nothing sent)
 - [x] Gate invariant proven by test: no code path lets the agent mark a bid acceptable when the Postgres constraint check fails — including a test that feeds the agent a "great price, failed ESG" bid and asserts rejection
 - [ ] Negotiation-tree view shows parallel vendor threads with per-thread provenance
-- [ ] Reuses chassis HITL gate, audit logger, and seeder unchanged (any chassis change is logged here and back-ported)
+- [x] Reuses chassis HITL gate, audit logger, and seeder unchanged (any chassis change is logged here and back-ported)
 - [ ] pytest green; `docs/demos/002-procurement-negotiator.md` demo script ending on the mapped offer — procurement shadow pilot for one commodity class
 
 ## Scope / non-goals
@@ -65,6 +65,14 @@ gate live.
   `assert_acceptable` at approval time — constraints can change between draft and decision, and
   the test tightens max price after sourcing and asserts the approval 409s with the draft still
   pending. Approving a draft with no gate-passing bid is 409; rejection reopens the shortage.
+- 2026-08-30 (live): Two measured runs on claude-sonnet-5. First run (~25 s, 2 calls,
+  0.3503 NOK): the model read constraints first and proposed only compliant bids — correct
+  procurement behaviour, but the gate's blocked-bid demo moment never fired. Prompt line added:
+  always include the cheapest offer even when a gate block is expected, so the buyer sees the
+  exclusion. Second run (0.4066 NOK): four bids, qingdao's 310 NOK ranked and BLOCKED with the
+  transparency reason attached, nordisk selected by code, approve resolved the shortage with a
+  clean audit trail. Lesson worth keeping: a well-prompted model makes the gate look redundant —
+  the gate is there for the day it isn't, and the demo must show both.
 - 2026-08-30: Vue. One Vite project carries both demos: `VITE_APP` selects the shell
   (AppMaintenance/AppProcurement), `VITE_API_TARGET` the proxy (8001/8002), so
   `./scripts/demo.sh procurement` / `make demo002` runs app 002 with the same toolchain and the
