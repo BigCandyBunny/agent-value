@@ -47,6 +47,16 @@ Demo script; pytest; live out-of-corpus question to show the refusal path.
 
 ## Decisions & learnings (living log)
 
+- 2026-08-30 (live): The first sprint with **zero live findings** — every guard built from
+  001–004's lessons held and none fired. All three transcripts ingested first try (14.5/13.3/9.0
+  s; 0.199/0.194/0.131 NOK), every span ref correct, the model sensibly skipped the intro
+  war-story span; 12 entries materialized on approval across P-100/101/102. Q&A: the planted
+  cold-valve question answered in 6.2 s / **0.0895 NOK** citing exactly tr-001-s03; the greasing
+  question cited the over-greasing span plus the listening-check span — both seen, both relevant;
+  the out-of-corpus flow-transmitter question refused with no invented procedure and landed on
+  the agenda as an open P-100 item (0.14 NOK). Full live session: 13 calls, 0.87 NOK. One
+  operational note: test residue (q1/q2 exchange rows) survives in the shared demo DB —
+  the demo-prep step is a schema reset when tests ran since the last demo.
 - 2026-08-30: Vue (`make demo005`, fifth shell; tests first, 8 new). One page, four sections in
   the demo's narrative order: ask → interviews (ingest button becomes the chassis HitlGate once a
   draft exists; latest draft per transcript via the common drafts endpoint) → knowledge browser
