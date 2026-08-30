@@ -14,7 +14,7 @@ document in the provenance panel, and human sign-off required per section.
 - [x] Synthetic portfolio: ~80 suppliers with country, sector, certifications, tier-2 relations, plus a handful of planted red flags
 - [x] Agent produces a risk ranking with stated reasons; every planted red flag is surfaced (recall test) and no clean supplier is flagged high-risk without a cited reason
 - [ ] Drafted due-diligence statement in which each claim carries a source reference resolvable in the provenance panel; a claim without a source fails validation and is not rendered
-- [ ] Section-by-section HITL sign-off using the chassis gate; unsigned sections are watermarked DRAFT
+- [x] Section-by-section HITL sign-off using the chassis gate; unsigned sections are watermarked DRAFT
 - [ ] pytest green; `docs/demos/004-transparency-auditor.md` demo script ending on the mapped offer — Åpenhetsloven readiness review (fixed-price, 2 weeks)
 - [ ] Demo script includes the explicit disclaimer framing: work-product support for the client's own compliance process, not legal advice
 
@@ -34,7 +34,7 @@ handled structurally, not by prompt begging.
 - [x] Portfolio schema + seeder with planted red flags
 - [x] Risk-ranking agent + recall/precision tests against the plants
 - [x] Statement drafter with claim-source schema + orphan-rejection tests
-- [ ] Vue: exposure map, statement view with per-claim source popovers, section sign-off
+- [x] Vue: exposure map, statement view with per-claim source popovers, section sign-off
 - [ ] Demo script + offer one-pager
 
 ## Verification
@@ -43,6 +43,16 @@ Demo script; pytest; click three random claims live and resolve each to its sour
 
 ## Decisions & learnings (living log)
 
+- 2026-08-30: Vue (`make demo004`, fourth shell in the shared Vite project; tests first, 11 new).
+  The exposure map is HTML bars, not SVG — single measure, single validated hue (#2a78d6, no new
+  palette pairs, so no new validator run), score labels in ink, signal reasons + ref chips inline
+  per supplier, explicit empty state. `SourcePopover` shows the payload-frozen source text and
+  auto-verifies the ref live against `/api/resolve` on first open — a failed live check renders
+  loudly (`live check failed: …`), never a silent fall-back to frozen text (the silent-success
+  class at the network boundary). Unsigned sections get a rotated DRAFT watermark + dashed border
+  that drops only on `approved`; sign-off reuses the chassis `HitlGate` unchanged. One
+  `ProvenancePanel` for the whole statement (all three section drafts carry the same run's
+  provenance; the head draft supplies it). Eyeball the popover layering in the first rehearsal.
 - 2026-08-30: API layer (`/api/portfolio`, `/api/risk`, `POST /api/statement/draft`,
   `GET /api/statement`, per-section `POST /api/drafts/{id}/decision`, `GET /api/resolve?ref=` +
   common router; `make demo004` on port 8004). Tests first this time — 003's TDD miss not
