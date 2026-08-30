@@ -43,4 +43,7 @@ docker compose up -d --wait
 # 8000 is taken by another stack on this host; demo apps use 8001/8002.
 trap 'kill 0' EXIT
 uv run --frozen uvicorn --factory "$FACTORY" --port "$PORT" &
-cd frontend && VITE_APP="$APP" VITE_API_TARGET="http://127.0.0.1:$PORT" npm run dev
+# --host binds Vite to all interfaces so the UI is reachable over the LAN
+# (e.g. from bb at 192.168.1.15 → http://192.168.1.28:5173). The backend
+# stays on 127.0.0.1: only the UI is exposed; it proxies API calls locally.
+cd frontend && VITE_APP="$APP" VITE_API_TARGET="http://127.0.0.1:$PORT" npm run dev -- --host

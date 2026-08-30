@@ -75,7 +75,8 @@ make demo005   # 005 knowledge     → backend :8005
 
 Each target starts Postgres (waits for healthy), seeds the synthetic data on first start
 (deterministic — every seeder is reproducible), launches the FastAPI backend, and serves the
-UI on http://localhost:5173. One demo at a time; Ctrl-C stops backend and frontend together.
+UI on http://localhost:5173 — also reachable over the LAN at `http://<this-host>:5173`
+(Vite binds all interfaces; the backends stay loopback-only and are proxied by the UI). One demo at a time; Ctrl-C stops backend and frontend together.
 Model calls cost real money: roughly 0.1–0.5 NOK per agent action, with a live cost meter in
 every UI header.
 
