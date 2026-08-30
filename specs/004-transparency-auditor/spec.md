@@ -1,6 +1,6 @@
 # Sprint 004 — Åpenhetsloven Supply-Chain Transparency Auditor
 
-Status: active   Updated: 2026-08-30
+Status: done   Updated: 2026-08-30
 
 ## Outcome
 
@@ -15,8 +15,8 @@ document in the provenance panel, and human sign-off required per section.
 - [x] Agent produces a risk ranking with stated reasons; every planted red flag is surfaced (recall test) and no clean supplier is flagged high-risk without a cited reason
 - [x] Drafted due-diligence statement in which each claim carries a source reference resolvable in the provenance panel; a claim without a source fails validation and is not rendered
 - [x] Section-by-section HITL sign-off using the chassis gate; unsigned sections are watermarked DRAFT
-- [ ] pytest green; `docs/demos/004-transparency-auditor.md` demo script ending on the mapped offer — Åpenhetsloven readiness review (fixed-price, 2 weeks)
-- [ ] Demo script includes the explicit disclaimer framing: work-product support for the client's own compliance process, not legal advice
+- [x] pytest green; `docs/demos/004-transparency-auditor.md` demo script ending on the mapped offer — Åpenhetsloven readiness review (fixed-price, 2 weeks)
+- [x] Demo script includes the explicit disclaimer framing: work-product support for the client's own compliance process, not legal advice
 
 ## Scope / non-goals
 
@@ -35,13 +35,20 @@ handled structurally, not by prompt begging.
 - [x] Risk-ranking agent + recall/precision tests against the plants
 - [x] Statement drafter with claim-source schema + orphan-rejection tests
 - [x] Vue: exposure map, statement view with per-claim source popovers, section sign-off
-- [ ] Demo script + offer one-pager
+- [x] Demo script + offer one-pager
 
 ## Verification
 
 Demo script; pytest; click three random claims live and resolve each to its source row.
 
 ## Decisions & learnings (living log)
+
+- 2026-08-30 (close): Sprint closed, all criteria ticked. Demo script leads with the
+  no-source-no-render contract, makes the disclaimer a verbatim opening line (it is the
+  positioning, not a hedge), uses both live validator catches as the trust proof — including
+  saying to the prospect's face that ref-relevance checking is the next maturity step — and
+  closes on the fixed-price two-week readiness review with a keep-the-results exit. Fourth app
+  on the chassis, one day of sessions.
 
 - 2026-08-30 (live): Two model-facing findings, each now a regression test — the live run earns
   its keep for the fourth sprint running. (1) The first draft passed validation with all five
