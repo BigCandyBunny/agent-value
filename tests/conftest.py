@@ -14,8 +14,11 @@ import pytest
 
 from chassis.db import init_schema
 
+# Deliberately a SEPARATE database from the demos' agent_value — the suite
+# drops the schema per test, and sharing once cost three demo incidents in
+# one day (assets left without telemetry by test fixtures).
 DSN = os.environ.get(
-    "AGENT_VALUE_TEST_DSN", "postgresql://agent:agent@localhost:5436/agent_value"
+    "AGENT_VALUE_TEST_DSN", "postgresql://agent:agent@localhost:5436/agent_value_test"
 )
 
 

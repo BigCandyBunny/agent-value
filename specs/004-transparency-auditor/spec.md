@@ -50,6 +50,25 @@ Demo script; pytest; click three random claims live and resolve each to its sour
   closes on the fixed-price two-week readiness review with a keep-the-results exit. Fourth app
   on the chassis, one day of sessions.
 
+- 2026-08-30 (rehearsal, part 2): Leif's suggestion — enforce JSON at the API instead of
+  patching downstream — became the real fix: `strict: true` on the chassis submit tool
+  (structured outputs, GA, supported on claude-sonnet-5). Strict mode rejects numeric bounds /
+  minLength / minItems>1, so the schema sent to the API goes through the SDK's
+  `transform_schema` (constraints become description hints; every bound stays enforced app-side
+  by validate_output — 004's `sections` min/max 3 moved fully into its model_validator). The
+  double-encoded shape is now impossible at the source; the agentio unwrap remains as
+  defense-in-depth. Verified live on all five apps (001 0.996, 002 0.398, 003 0.077, 004 0.505,
+  005 0.192+0.107 NOK). Same session: tests moved to their own database (`agent_value_test`,
+  created by an initdb script — one `make reset` applies it) after the shared-DB partial-state
+  class caused three demo incidents in one day; the "never run tests mid-demo" caveat is gone.
+- 2026-08-30 (rehearsal): The double-encoded submission recurred in Leif's rehearsal — and this
+  time on BOTH attempts, so the retry-with-feedback fix was not enough: prompt feedback is a
+  mitigation, not a guarantee. Escalated to a structural fix in the chassis
+  (`chassis/agentio.py`): before rejecting, `validate_output` attempts one deterministic,
+  lossless unwrap of a JSON-string-encoded field (or the whole object stuffed into one field),
+  logged as a repair, result still schema-checked. Every app inherits it; the 004 retry tests
+  were rewritten to the new contract (repairable → fixed first try; unrepairable prose → still
+  retried, then rejected). Verified live: statement drafted 20.7 s / 0.405 NOK.
 - 2026-08-30 (live): Two model-facing findings, each now a regression test — the live run earns
   its keep for the fourth sprint running. (1) The first draft passed validation with all five
   flagged suppliers correctly cited, but the organisation section's aggregate claims ("80

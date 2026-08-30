@@ -100,35 +100,45 @@ def test_bad_ref_gets_one_retry_with_feedback(
     assert len(draft_ids) == 3
 
 
-def test_double_encoded_submission_gets_one_retry(
+def test_double_encoded_submission_is_unwrapped_first_try(
     portfolio: psycopg.Connection,
 ) -> None:
-    # Live regression: the model submitted the whole statement as a
-    # JSON-encoded STRING under "sections" instead of an object array.
+    # Live regression (twice: build day and rehearsal day): the model submits
+    # the whole statement as a JSON-encoded STRING under "sections". The
+    # chassis boundary now unwraps it deterministically — no retry burned.
     statement = valid_statement(detect_signals(portfolio))
     wrapped = {"sections": json.dumps(statement)}
+    client = FakeClient([response("tool_use", [tool_use(SUBMIT_TOOL, wrapped)])])
+    draft_ids, _result = draft_statement(portfolio, client, _meter())
+    assert len(draft_ids) == 3
+    assert len(client.requests) == 1
+
+
+def test_unrepairable_submission_gets_one_retry(
+    portfolio: psycopg.Connection,
+) -> None:
+    statement = valid_statement(detect_signals(portfolio))
+    prose = {"sections": "I describe the statement in prose instead."}
     client = FakeClient(
         [
-            response("tool_use", [tool_use(SUBMIT_TOOL, wrapped)]),
+            response("tool_use", [tool_use(SUBMIT_TOOL, prose)]),
             response("tool_use", [tool_use(SUBMIT_TOOL, statement, "tu_2")]),
         ]
     )
     draft_ids, _result = draft_statement(portfolio, client, _meter())
     assert len(draft_ids) == 3
     assert len(client.requests) == 2
-    retry_prompt = client.requests[1]["messages"][0]["content"]
-    assert "JSON-encoded string" in retry_prompt
+    assert "did not match" in client.requests[1]["messages"][0]["content"]
 
 
-def test_double_encoded_twice_rejected_and_audited(
+def test_unrepairable_twice_rejected_and_audited(
     portfolio: psycopg.Connection,
 ) -> None:
-    statement = valid_statement(detect_signals(portfolio))
-    wrapped = {"sections": json.dumps(statement)}
+    prose = {"sections": "I describe the statement in prose instead."}
     client = FakeClient(
         [
-            response("tool_use", [tool_use(SUBMIT_TOOL, wrapped)]),
-            response("tool_use", [tool_use(SUBMIT_TOOL, wrapped, "tu_2")]),
+            response("tool_use", [tool_use(SUBMIT_TOOL, prose)]),
+            response("tool_use", [tool_use(SUBMIT_TOOL, prose, "tu_2")]),
         ]
     )
     with pytest.raises(MalformedAgentOutput):

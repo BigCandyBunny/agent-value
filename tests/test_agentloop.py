@@ -160,3 +160,18 @@ def test_submit_tool_is_offered_to_model_with_output_schema() -> None:
     _loop(client, []).run("go")
     offered = {t["name"] for t in client.requests[0]["tools"]}
     assert SUBMIT_TOOL in offered
+
+
+def test_submit_tool_is_strict() -> None:
+    # The model-facing schema contract is enforced by the API itself
+    # (strict tool use), not only by post-hoc validation — the systematic
+    # fix for the double-encoded-submission class.
+    client = FakeClient([response("tool_use", [tool_use(SUBMIT_TOOL, VALID_DRAFT)])])
+    _loop(client, []).run("diagnose it")
+    submit_def = client.requests[0]["tools"][-1]
+    assert submit_def["name"] == SUBMIT_TOOL
+    assert submit_def["strict"] is True
+    # The schema sent to the API is the strict-compatible transform: keywords
+    # strict mode rejects are gone (still enforced app-side by validate_output).
+    quantity = submit_def["input_schema"]["$defs"]["Part"]["properties"]["quantity"]
+    assert "exclusiveMinimum" not in quantity

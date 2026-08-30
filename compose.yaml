@@ -10,6 +10,7 @@ services:
       - "127.0.0.1:5436:5432"
     volumes:
       - agent-value-pgdata:/var/lib/postgresql/data
+      - ./scripts/initdb.sql:/docker-entrypoint-initdb.d/initdb.sql:ro
 
 volumes:
   agent-value-pgdata:

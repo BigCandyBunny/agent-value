@@ -15,6 +15,7 @@ from dataclasses import dataclass, field
 from decimal import Decimal
 from typing import Any, Protocol
 
+from anthropic import transform_schema
 from pydantic import BaseModel
 
 from chassis.agentio import validate_output
@@ -181,7 +182,14 @@ class AgentLoop[T: BaseModel]:
                     "Submit the finished draft. Call exactly once, when the "
                     "investigation is complete."
                 ),
-                "input_schema": self._schema.model_json_schema(),
+                # strict: the API guarantees the tool input conforms to the
+                # schema — malformed shapes (e.g. a JSON-string-encoded field)
+                # cannot reach the validation boundary in the first place.
+                # transform_schema strips keywords strict mode rejects (numeric
+                # bounds, minLength, minItems>1) into description hints; those
+                # bounds remain fully enforced app-side by validate_output.
+                "strict": True,
+                "input_schema": transform_schema(self._schema.model_json_schema()),
             }
         )
         provenance = Provenance(system_prompt=self._system, user_prompt=user_prompt)

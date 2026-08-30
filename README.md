@@ -99,8 +99,9 @@ Open the LAN URL on the presentation machine, run one rehearsal action, and pres
 Afterwards: `make stop`. To switch demos mid-presentation, just run the next `make demo*` —
 it swaps cleanly in a few seconds.
 
-The pytest suite **drops and recreates the shared demo database schema** — never run tests
-while a demo is up, and always `make reset` before presenting if tests ran since.
+The pytest suite runs against its **own database** (`agent_value_test` on the same container)
+and cannot touch demo data. After first pulling this change, run `make reset` once so the
+test database is created on the Docker volume.
 
 ### Verify the installation
 

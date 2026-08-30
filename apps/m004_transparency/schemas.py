@@ -40,7 +40,10 @@ class StatementSection(_Strict):
 class DueDiligenceStatement(_Strict):
     """The full statement the agent submits."""
 
-    sections: list[StatementSection] = Field(min_length=3, max_length=3)
+    # min/max 3 is enforced by the model_validator below, not here: strict
+    # tool use only supports minItems 0 or 1, and the validator's
+    # exactly-three-in-order check subsumes the bound anyway.
+    sections: list[StatementSection] = Field(min_length=1)
 
     @model_validator(mode="after")
     def _sections_complete_and_ordered(self) -> "DueDiligenceStatement":

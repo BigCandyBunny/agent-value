@@ -69,3 +69,37 @@ def test_unexpected_extra_field_raises() -> None:
     payload["approved"] = True  # the model must not be able to self-approve
     with pytest.raises(MalformedAgentOutput):
         validate_output(payload, WorkOrderDraft)
+
+
+# Live regression (004, twice in one day): the model sometimes submits the
+# whole object JSON-encoded as a STRING inside one of its own fields, or a
+# list field as its JSON string. Unwrapping is deterministic and lossless —
+# and logged — so correct content is not rejected over its envelope.
+
+
+def test_field_double_encoded_as_json_string_is_unwrapped() -> None:
+    payload = _valid_payload()
+    payload["repair_steps"] = json.dumps(payload["repair_steps"])
+    draft = validate_output(payload, WorkOrderDraft)
+    assert draft.repair_steps[0].manual_ref.doc_id == "man-p100"
+
+
+def test_whole_object_stuffed_into_single_field_is_unwrapped() -> None:
+    wrapped: dict[str, object] = {"repair_steps": json.dumps(_valid_payload())}
+    draft = validate_output(wrapped, WorkOrderDraft)
+    assert draft.asset_id == "P-101"
+
+
+def test_unwrapped_content_must_still_pass_schema() -> None:
+    bad = _valid_payload()
+    bad["confidence"] = 1.5
+    wrapped: dict[str, object] = {"repair_steps": json.dumps(bad)}
+    with pytest.raises(MalformedAgentOutput):
+        validate_output(wrapped, WorkOrderDraft)
+
+
+def test_non_json_string_field_still_raises() -> None:
+    payload = _valid_payload()
+    payload["repair_steps"] = "just prose, not JSON"
+    with pytest.raises(MalformedAgentOutput):
+        validate_output(payload, WorkOrderDraft)
