@@ -2,8 +2,8 @@
 # Start a demo: Postgres (docker), FastAPI backend, Vite frontend.
 #   ./scripts/demo.sh              -> app 001 (maintenance) on :8001
 #   ./scripts/demo.sh procurement  -> app 002 (procurement) on :8002
-# Requires AGENT_VALUE_USD_NOK (today's USD->NOK rate) and Anthropic
-# credentials (.env: ANTHROPIC_API_KEY [+ ANTHROPIC_WORKSPACE_ID]).
+# Config comes from .env: ANTHROPIC_API_KEY [+ ANTHROPIC_WORKSPACE_ID] and
+# AGENT_VALUE_USD_NOK (today's USD->NOK rate).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -33,8 +33,8 @@ if [[ -f .env ]]; then
 fi
 
 if [[ -z "${AGENT_VALUE_USD_NOK:-}" ]]; then
-  echo "AGENT_VALUE_USD_NOK is not set — export today's USD->NOK rate first," >&2
-  echo "e.g.  export AGENT_VALUE_USD_NOK=10.4" >&2
+  echo "AGENT_VALUE_USD_NOK is not set — add today's USD->NOK rate to .env," >&2
+  echo "e.g.  AGENT_VALUE_USD_NOK=10.4" >&2
   exit 1
 fi
 

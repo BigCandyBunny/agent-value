@@ -52,13 +52,12 @@ Create `.env` in the repo root (gitignored — never commit it):
 ANTHROPIC_API_KEY=sk-ant-...
 # Only for identity-linked keys — the API returns 400 without it:
 ANTHROPIC_WORKSPACE_ID=wrkspc_...
+# Required: today's USD→NOK rate — the cost meter never defaults an FX rate,
+# and the backend refuses to start without it. Update it when the rate moves.
+AGENT_VALUE_USD_NOK=10.4
 ```
 
-Two more knobs, set per run or exported in your shell:
-
-- `AGENT_VALUE_USD_NOK` — **required**, today's USD→NOK rate (e.g. `10.4`). The cost meter
-  never defaults an FX rate; the backend refuses to start without it.
-- `AGENT_VALUE_MODEL` — optional, defaults to `claude-sonnet-5`.
+One optional knob: `AGENT_VALUE_MODEL` (defaults to `claude-sonnet-5`).
 
 Postgres runs in Docker on **127.0.0.1:5436** (`agent/agent/agent_value`), deliberately off
 5432 to avoid colliding with anything else on the host. `AGENT_VALUE_DSN` overrides it if
@@ -67,7 +66,6 @@ needed.
 ### 3. Run a demo
 
 ```bash
-export AGENT_VALUE_USD_NOK=10.4
 make demo      # 001 maintenance   → backend :8001, UI http://localhost:5173
 make demo002   # 002 procurement   → backend :8002
 make demo003   # 003 simulator     → backend :8003
