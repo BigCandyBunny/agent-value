@@ -1,6 +1,6 @@
 # Sprint 004 — Åpenhetsloven Supply-Chain Transparency Auditor
 
-Status: draft   Updated: 2026-08-30
+Status: active   Updated: 2026-08-30
 
 ## Outcome
 
@@ -11,8 +11,8 @@ document in the provenance panel, and human sign-off required per section.
 
 ## Acceptance criteria
 
-- [ ] Synthetic portfolio: ~80 suppliers with country, sector, certifications, tier-2 relations, plus a handful of planted red flags
-- [ ] Agent produces a risk ranking with stated reasons; every planted red flag is surfaced (recall test) and no clean supplier is flagged high-risk without a cited reason
+- [x] Synthetic portfolio: ~80 suppliers with country, sector, certifications, tier-2 relations, plus a handful of planted red flags
+- [x] Agent produces a risk ranking with stated reasons; every planted red flag is surfaced (recall test) and no clean supplier is flagged high-risk without a cited reason
 - [ ] Drafted due-diligence statement in which each claim carries a source reference resolvable in the provenance panel; a claim without a source fails validation and is not rendered
 - [ ] Section-by-section HITL sign-off using the chassis gate; unsigned sections are watermarked DRAFT
 - [ ] pytest green; `docs/demos/004-transparency-auditor.md` demo script ending on the mapped offer — Åpenhetsloven readiness review (fixed-price, 2 weeks)
@@ -31,9 +31,9 @@ handled structurally, not by prompt begging.
 
 ## Tasks
 
-- [ ] Portfolio schema + seeder with planted red flags
-- [ ] Risk-ranking agent + recall/precision tests against the plants
-- [ ] Statement drafter with claim-source schema + orphan-rejection tests
+- [x] Portfolio schema + seeder with planted red flags
+- [x] Risk-ranking agent + recall/precision tests against the plants
+- [x] Statement drafter with claim-source schema + orphan-rejection tests
 - [ ] Vue: exposure map, statement view with per-claim source popovers, section sign-off
 - [ ] Demo script + offer one-pager
 
@@ -42,6 +42,24 @@ handled structurally, not by prompt begging.
 Demo script; pytest; click three random claims live and resolve each to its source row.
 
 ## Decisions & learnings (living log)
+
+- 2026-08-30: Domain core built TDD (`apps/m004_transparency/`: store, risk, schemas, claims,
+  agent — 24 tests). The 002 move repeated deliberately: **risk is computed, not opined** — a rule
+  engine (`risk.py`, fixed AS_OF so signals never depend on the demo date) fires five signal types
+  over the seeded rows, each carrying the source refs that prove it, so "every planted flag
+  surfaced" is a recall *test*, not a prompt hope, and precision holds because the 74 generated
+  background suppliers are deliberately clean. The agent's job is narrowed to drafting the sourced
+  statement; the ranking in the UI will be engine output.
+- 2026-08-30: Claim-with-source enforced at two layers: the schema makes an orphan claim malformed
+  (`source_refs` min 1, extra=forbid, exactly three sections in order), and `validate_statement`
+  rejects any ref that does not resolve against the portfolio tables plus any flagged supplier
+  whose evidence goes uncited in risk_findings. One retry with the rejection as feedback — unlike
+  003's narration guard, the feedback *names* the bad refs (they are identifiers the model must
+  correct, not figures it would parrot). Resolved source text is frozen into each draft payload at
+  creation, so the provenance panel shows the evidence as it stood.
+- 2026-08-30: Section-by-section HITL maps onto the chassis unchanged: one draft per section
+  (subject `stmt-organisation|risk_findings|measures`), so `record_decision`'s one-decision-per-
+  draft invariant *is* the per-section sign-off. Agent steps attach to the first section's draft.
 
 - 2026-08-30: Repositioned from the source notes' "contract remediation engine" (rewrite 5,000
   contracts, email amendments) to Åpenhetsloven due-diligence support. Rewriting contracts is
