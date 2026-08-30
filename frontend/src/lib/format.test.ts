@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { formatHour, formatNok } from './format'
+import { formatHour, formatMnok, formatNok } from './format'
 
 describe('formatNok', () => {
   it('keeps öre precision for small amounts', () => {
@@ -14,6 +14,17 @@ describe('formatNok', () => {
 
   it('throws on a non-numeric string instead of rendering NaN', () => {
     expect(() => formatNok('not-a-number')).toThrow('not a finite NOK amount')
+  })
+})
+
+describe('formatMnok', () => {
+  it('formats millions with one decimal', () => {
+    expect(formatMnok(14_200_000)).toBe('14.2 MNOK')
+    expect(formatMnok(-1_800_000)).toBe('-1.8 MNOK')
+  })
+
+  it('throws on non-finite input', () => {
+    expect(() => formatMnok(Number.NaN)).toThrow('not a finite NOK amount')
   })
 })
 

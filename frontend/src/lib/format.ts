@@ -11,6 +11,14 @@ export function formatNok(value: string | number): string {
   return `${n.toFixed(decimals)} kr`
 }
 
+/** Format a NOK amount as millions: "14.2 MNOK" (one decimal). */
+export function formatMnok(nok: number): string {
+  if (!Number.isFinite(nok)) {
+    throw new Error(`not a finite NOK amount: ${nok}`)
+  }
+  return `${(nok / 1_000_000).toFixed(1)} MNOK`
+}
+
 /** Hour offset → "d2 h04" style label for chart axes. */
 export function formatHour(hour: number): string {
   const day = Math.floor(hour / 24)

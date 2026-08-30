@@ -35,7 +35,7 @@ solver does the math." Engine first (pure, tested), extraction second, narration
 - [x] Monte Carlo engine + property tests (seed reproducibility, moment sanity)
 - [x] NL → scenario extraction with clarification path + tests
 - [x] Narration generator with figure cross-check + tests
-- [ ] Vue: query box, distribution/sensitivity charts, baseline comparison
+- [x] Vue: query box, distribution/sensitivity charts, baseline comparison
 - [ ] Demo script + offer one-pager
 
 ## Verification
@@ -61,6 +61,14 @@ show the clarification path.
   TDD miss to flag: api.py was written before test_api003.py (tests followed in the same slice
   and caught two test-side bugs). The clarification flow surfaces as kind=clarification with the
   question — no engine run, no simulation row.
+- 2026-08-30: Vue (`make demo003`, third shell in the shared Vite project). Chart forms chosen
+  per the dataviz method: the p5/mean/p95 comparison is an interval plot (two bands + mean
+  ticks), not histograms — the job is comparing two summaries; the tornado is diverging bars
+  around a zero line sorted by |impact|. Palette validated with the six-checks script: blue/orange
+  categorical pair (ΔE 24.7 worst-case CVD) and blue/red diverging pair, both PASS on the light
+  surface; values labeled in ink tokens, never series color. Download-summary produces a client-
+  side Markdown file quoting engine figures only. Visual pass done via mounted tests + local
+  smoke; eyeball the rendered charts in the first `make demo003` rehearsal.
 - 2026-08-30: LLM-as-parameterizer, never LLM-as-calculator, elevated to the sprint's headline —
   it is the strongest trust argument in the whole suite for a technical Nordic buyer and matches
   the source notes' own "don't let the LLM guess the math" aside, which they then bury.

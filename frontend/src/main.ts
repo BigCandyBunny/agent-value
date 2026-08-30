@@ -4,10 +4,18 @@ import { createApp } from 'vue'
 
 import AppMaintenance from './AppMaintenance.vue'
 import AppProcurement from './AppProcurement.vue'
+import AppSimulator from './AppSimulator.vue'
 
-// One toolchain, two demo shells: VITE_APP selects which product this dev
-// server shows; VITE_API_TARGET (vite.config.ts) selects the backend.
-const procurement = import.meta.env.VITE_APP === 'procurement'
-document.title = procurement ? 'Procurement Negotiator' : 'Shadow Maintenance Planner'
+// One toolchain, one demo shell per app: VITE_APP selects which product this
+// dev server shows; VITE_API_TARGET (vite.config.ts) selects the backend.
+const shells = {
+  procurement: { component: AppProcurement, title: 'Procurement Negotiator' },
+  simulator: { component: AppSimulator, title: 'Strategy Simulator' },
+  maintenance: { component: AppMaintenance, title: 'Shadow Maintenance Planner' },
+} as const
 
-createApp(procurement ? AppProcurement : AppMaintenance).mount('#app')
+const key = (import.meta.env.VITE_APP ?? 'maintenance') as keyof typeof shells
+const shell = shells[key] ?? shells.maintenance
+document.title = shell.title
+
+createApp(shell.component).mount('#app')
