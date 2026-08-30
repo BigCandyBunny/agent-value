@@ -9,3 +9,4 @@ dist/
 .pyright/
 *.egg-info/
 .DS_Store
+.demo/

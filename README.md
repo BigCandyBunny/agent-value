@@ -66,30 +66,41 @@ needed.
 ### 3. Run a demo
 
 ```bash
-make demo      # 001 maintenance   → backend :8001, UI http://localhost:5173
+make demo      # 001 maintenance   → backend :8001
 make demo002   # 002 procurement   → backend :8002
 make demo003   # 003 simulator     → backend :8003
 make demo004   # 004 transparency  → backend :8004
 make demo005   # 005 knowledge     → backend :8005
+make status    # what is running
+make stop      # stop everything, verify all ports free
+make reset     # wipe + recreate the demo database
 ```
 
-Each target starts Postgres (waits for healthy), seeds the synthetic data on first start
-(deterministic — every seeder is reproducible), launches the FastAPI backend, and serves the
-UI on http://localhost:5173 — also reachable over the LAN at `http://<this-host>:5173`
-(Vite binds all interfaces; the backends stay loopback-only and are proxied by the UI). One demo at a time; Ctrl-C stops backend and frontend together.
+Each `demo*` target is **detached and idempotent**: it first stops any stray demo processes
+(a leftover session can never block a start), starts Postgres (waits for healthy), seeds the
+synthetic data on first start (deterministic — every seeder is reproducible), launches the
+backend and the UI, health-checks both, and prints `READY` with the URLs — local and LAN
+(`http://<this-host>:5173`; the backends stay loopback-only and are proxied by the UI).
+Switching demos is just running the next `make demo*`. Nothing depends on the terminal
+staying open or on Ctrl-C. Logs land in `.demo/`.
 Model calls cost real money: roughly 0.1–0.5 NOK per agent action, with a live cost meter in
 every UI header.
 
-### 4. Reset between sessions
+### 4. Presentation procedure
 
-The pytest suite **drops and recreates the shared demo database schema** — never run tests
-while a demo is up, and reset before a customer demo if tests ran since:
+Before an audience:
 
 ```bash
-docker compose down -v && docker compose up -d --wait
+make stop && make reset   # clean slate: no strays, fresh deterministic data
+make demo003              # (whichever demo) wait for READY, note the LAN URL
 ```
 
-The next `make demo*` reseeds everything from scratch.
+Open the LAN URL on the presentation machine, run one rehearsal action, and present.
+Afterwards: `make stop`. To switch demos mid-presentation, just run the next `make demo*` —
+it swaps cleanly in a few seconds.
+
+The pytest suite **drops and recreates the shared demo database schema** — never run tests
+while a demo is up, and always `make reset` before presenting if tests ran since.
 
 ### Verify the installation
 
