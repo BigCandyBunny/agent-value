@@ -47,6 +47,13 @@ Demo script; pytest; live out-of-corpus question to show the refusal path.
 
 ## Decisions & learnings (living log)
 
+- 2026-08-30: API layer, tests first (`/api/knowledge/transcripts` + `/{id}/ingest`,
+  `/api/knowledge/entries`, `/api/qa` POST+history, `/api/gaps`, `/api/resolve`, per-draft
+  decision + common router; `make demo005` on port 8005, fleet seeding reused from app-001 so the
+  transcripts talk about the same P-100/P-101/P-102). Approval is the materialization point:
+  entries reach the browser only when the plant manager approves the transcript draft, and the
+  409 on a repeat decision doubles as the double-materialization guard (tested). The Q&A 502 path
+  is proven leak-free and leaves no exchange row.
 - 2026-08-30: Domain core built TDD (`apps/m005_knowledge/`: store, schemas, validate, agent —
   19 tests). Retrieval is Postgres FTS, not pgvector: the 001 decision stands (no embeddings API
   on the direct Anthropic SDK; one stack means no second vendor), and the draft spec's pgvector
