@@ -77,3 +77,13 @@ malformed-output path fails safe.
   schema, not the UI. Regression test covers it (`test_unexpected_extra_field_raises`).
 - 2026-08-30: FX rate for the cost meter is a required argument, never a hardcoded default — a
   baked-in stale USD→NOK rate would display wrong prices with full confidence.
+- 2026-08-30: Postgres layer. DB runs in docker (`compose.yaml`, pgvector:pg16 image so the manual
+  corpus needs no image swap later) on 127.0.0.1:5436 — 5432/5435/6380 are taken by another stack
+  on this host. The database is disposable by design: tests drop and recreate the schema, and the
+  seeder rebuilds everything deterministically (per-asset seeds derived from one base seed), so
+  there is no migration story and must never be one for demo data.
+- 2026-08-30: Gate invariant in the DB layer: `record_decision` is the only code path that flips a
+  draft's status, and it writes decision + status + audit row in one transaction, with
+  `FOR UPDATE` and a UNIQUE decision-per-draft constraint so a double decision fails at both the
+  app and schema level. An unreachable test DB fails the suite loudly rather than skipping —
+  a green run must mean the DB layer actually ran.
