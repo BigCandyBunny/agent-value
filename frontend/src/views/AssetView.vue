@@ -21,7 +21,7 @@ const error = ref<string | null>(null)
 
 async function loadDraft(): Promise<void> {
   const drafts = await fetchDrafts()
-  const latest = drafts.find((d) => d.asset_id === props.assetId)
+  const latest = drafts.find((d) => d.subject_id === props.assetId)
   draft.value = latest ? await fetchDraft(latest.draft_id) : null
 }
 

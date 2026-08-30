@@ -64,7 +64,7 @@ export interface Provenance {
 
 export interface DraftSummary {
   draft_id: string
-  asset_id: string
+  subject_id: string
   status: DraftStatus
   created_at: string
 }

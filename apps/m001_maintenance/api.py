@@ -8,14 +8,14 @@ Author: Leif Naess
 
 import logging
 import uuid
-from collections.abc import Callable, Iterator
+from collections.abc import Callable
 from dataclasses import dataclass
 from decimal import Decimal
-from typing import Annotated, Any
+from typing import Any
 
 import numpy as np
 import psycopg
-from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
 from apps.m001_maintenance.agent import diagnose_breach
@@ -30,6 +30,7 @@ from chassis.audit import (
     record_decision,
 )
 from chassis.costs import CostMeter
+from chassis.webapi import Conn, common_router
 
 logger = logging.getLogger(__name__)
 
@@ -53,18 +54,6 @@ class DecisionRequest(BaseModel):
 
     action: DecisionAction
     actor: str = Field(min_length=1)
-
-
-def _get_conn(request: Request) -> Iterator[psycopg.Connection]:
-    settings: ApiSettings = request.app.state.settings
-    conn = settings.conn_factory()
-    try:
-        yield conn
-    finally:
-        conn.close()
-
-
-Conn = Annotated[psycopg.Connection, Depends(_get_conn)]
 
 
 def _load_series(conn: psycopg.Connection, asset_id: str) -> TelemetrySeries:
@@ -180,54 +169,6 @@ def create_app(settings: ApiSettings) -> FastAPI:
             "total_cost_nok": str(result.total_cost_nok),
         }
 
-    @app.get("/api/drafts")
-    def list_drafts(conn: Conn, status: str | None = None) -> list[dict[str, Any]]:
-        query = (
-            "SELECT draft_id, subject_id, status, created_at FROM drafts "
-            "WHERE (%s::text IS NULL OR status = %s) ORDER BY created_at DESC"
-        )
-        with conn.cursor() as cur:
-            cur.execute(query, (status, status))
-            rows = cur.fetchall()
-        return [
-            {
-                "draft_id": str(d),
-                "asset_id": a,
-                "status": s,
-                "created_at": c.isoformat(),
-            }
-            for d, a, s, c in rows
-        ]
-
-    @app.get("/api/drafts/{draft_id}")
-    def get_draft(draft_id: uuid.UUID, conn: Conn) -> dict[str, Any]:
-        with conn.cursor() as cur:
-            cur.execute(
-                "SELECT subject_id, payload, provenance, status, created_at "
-                "FROM drafts WHERE draft_id = %s",
-                (draft_id,),
-            )
-            row = cur.fetchone()
-        if row is None:
-            raise HTTPException(status_code=404, detail=f"no draft {draft_id}")
-        asset_id, payload, provenance, status, created_at = row
-        with conn.cursor() as cur:
-            cur.execute(
-                "SELECT COALESCE(SUM(cost_nok), 0) FROM agent_steps "
-                "WHERE draft_id = %s",
-                (draft_id,),
-            )
-            cost_row = cur.fetchone()
-        return {
-            "draft_id": str(draft_id),
-            "asset_id": asset_id,
-            "payload": payload,
-            "provenance": provenance,
-            "status": status,
-            "created_at": created_at.isoformat(),
-            "cost_nok": str(cost_row[0]) if cost_row is not None else "0",
-        }
-
     @app.post("/api/drafts/{draft_id}/decision")
     def decide(
         draft_id: uuid.UUID, body: DecisionRequest, conn: Conn
@@ -240,13 +181,5 @@ def create_app(settings: ApiSettings) -> FastAPI:
             raise HTTPException(status_code=409, detail=str(exc)) from exc
         return {"draft_id": str(draft_id), "status": body.action}
 
-    @app.get("/api/costs")
-    def costs(conn: Conn) -> dict[str, Any]:
-        with conn.cursor() as cur:
-            cur.execute("SELECT COUNT(*), COALESCE(SUM(cost_nok), 0) FROM agent_steps")
-            row = cur.fetchone()
-        if row is None:
-            raise RuntimeError("aggregate query produced no row")
-        return {"calls": int(row[0]), "total_nok": str(row[1])}
-
+    app.include_router(common_router)
     return app

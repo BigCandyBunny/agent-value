@@ -16,7 +16,9 @@ from chassis.agentloop import SUBMIT_TOOL
 from chassis.costs import CostMeter
 from tests.fakes import FakeClient, response, tool_use
 
-SHORTAGE = Shortage(commodity="SKF-6205", quantity=24, needed_by_days=14)
+SHORTAGE = Shortage(
+    shortage_id="short-001", commodity="SKF-6205", quantity=24, needed_by_days=14
+)
 
 
 def _bid(supplier_id: str, price: float, lead: int) -> dict[str, Any]:

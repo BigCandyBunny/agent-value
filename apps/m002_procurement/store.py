@@ -34,7 +34,22 @@ CREATE TABLE IF NOT EXISTS procurement_constraints (
     required_certification  text NOT NULL,
     esg_verified_required   boolean NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS shortages (
+    shortage_id     text PRIMARY KEY,
+    commodity       text NOT NULL,
+    quantity        integer NOT NULL CHECK (quantity > 0),
+    needed_by_days  integer NOT NULL,
+    status          text NOT NULL DEFAULT 'open'
+                    CHECK (status IN ('open', 'sourcing', 'resolved'))
+);
 """
+
+_SHORTAGES: list[tuple[str, str, int, int, str]] = [
+    ("short-001", "SKF-6205", 24, 14, "open"),
+    ("short-002", "GR-LC-400", 40, 30, "open"),
+    ("short-003", "JC-CS-40", 2, 21, "resolved"),
+]
 
 # Hand-planted suppliers the demo narrates. Fictional names only.
 _PLANTED: list[tuple[str, str, str, str, str, int, list[str], str]] = [
@@ -203,6 +218,21 @@ def seed_registry(conn: psycopg.Connection, seed: int = 2026) -> int:
         )
     conn.commit()
     return len(rows)
+
+
+def seed_shortages(conn: psycopg.Connection) -> int:
+    """Insert the demo shortages.
+
+    Author: Leif Naess
+    """
+    with conn.cursor() as cur:
+        cur.executemany(
+            "INSERT INTO shortages (shortage_id, commodity, quantity, "
+            "needed_by_days, status) VALUES (%s, %s, %s, %s, %s)",
+            _SHORTAGES,
+        )
+    conn.commit()
+    return len(_SHORTAGES)
 
 
 def _supplier_from_row(row: tuple) -> Supplier:  # type: ignore[type-arg]

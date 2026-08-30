@@ -39,6 +39,7 @@ SYSTEM_PROMPT = (
 class Shortage:
     """The trigger: a commodity short of stock."""
 
+    shortage_id: str
     commodity: str
     quantity: int
     needed_by_days: int
@@ -169,6 +170,7 @@ def source_shortage(
             }
         )
     payload: dict[str, Any] = {
+        "shortage_id": shortage.shortage_id,
         "commodity": result.draft.commodity,
         "quantity": shortage.quantity,
         "needed_by_days": shortage.needed_by_days,

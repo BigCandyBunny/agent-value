@@ -32,9 +32,9 @@ demo line is "the agent cannot buy from a supplier you couldn't defend under Åp
 
 ## Tasks
 
-- [ ] Supplier registry schema + seeder
-- [ ] Constraint gate + adversarial tests (bypass attempts)
-- [ ] Agent loop: sourcing, drafting, ranking with output schemas
+- [x] Supplier registry schema + seeder
+- [x] Constraint gate + adversarial tests (bypass attempts)
+- [x] Agent loop: sourcing, drafting, ranking with output schemas
 - [ ] Vue: shortage board, negotiation tree, bid comparison with gate verdicts
 - [ ] Demo script + offer one-pager
 
@@ -59,6 +59,12 @@ gate live.
   ESG-flagged cheapest bid at rank 1 and asserts it is not selected; a missing constraints row
   raises (absence is not permission); ESG status 'unknown' fails a verified-required commodity
   (absence is not verification); price exactly at max passes, one øre over fails.
+- 2026-08-30: API layer. The drafts/costs HTTP surface is now a chassis router
+  (`chassis/webapi.py`) mounted by both apps — 001 refactored onto it, and its list/detail JSON
+  key became `subject_id` (frontend updated, one line). The 002 decision endpoint re-checks
+  `assert_acceptable` at approval time — constraints can change between draft and decision, and
+  the test tightens max price after sourcing and asserts the approval 409s with the draft still
+  pending. Approving a draft with no gate-passing bid is 409; rejection reopens the shortage.
 - 2026-08-30: Registry: 6 hand-planted fictional suppliers the demo narrates (legit winner,
   cheapest-but-flagged, slow, uncertified, fast-premium, unknown-ESG) + 45 deterministic
   generated rows; constraints per commodity in Postgres (SKF-6205: ≤800 NOK, ≤14 d, ISO9001,
