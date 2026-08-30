@@ -16,7 +16,7 @@ answer, which becomes the agenda for the next interview.
 - [x] Ingestion structures transcripts into knowledge entries linked to assets; entries carry transcript spans as sources
 - [x] Junior-tech question → answer citing transcript passages; every planted knowledge item is retrievable by a natural question (recall test)
 - [x] A question outside the captured knowledge yields "not captured" + an entry in the gap report — never an invented procedure (test with out-of-corpus questions)
-- [ ] Gap report renders as a proposed interview agenda
+- [x] Gap report renders as a proposed interview agenda
 - [ ] pytest green; `docs/demos/005-knowledge-capture.md` demo script ending on the mapped offer — knowledge-capture pilot: interview program + deployed assistant for one crew
 - [ ] Demo script addresses the works-council/GDPR question head-on: knowledge about assets, not surveillance of people; no performance metrics on individuals
 
@@ -38,7 +38,7 @@ it, watch it decline and queue the question.
 - [x] Ingestion + entry schema + tests
 - [x] Q&A loop with citation schema, refusal path + recall/refusal tests
 - [x] Gap report generator
-- [ ] Vue: knowledge browser per asset, Q&A view with span popovers, gap agenda
+- [x] Vue: knowledge browser per asset, Q&A view with span popovers, gap agenda
 - [ ] Demo script + offer one-pager
 
 ## Verification
@@ -47,6 +47,15 @@ Demo script; pytest; live out-of-corpus question to show the refusal path.
 
 ## Decisions & learnings (living log)
 
+- 2026-08-30: Vue (`make demo005`, fifth shell; tests first, 8 new). One page, four sections in
+  the demo's narrative order: ask → interviews (ingest button becomes the chassis HitlGate once a
+  draft exists; latest draft per transcript via the common drafts endpoint) → knowledge browser
+  grouped by asset → gap agenda. `AnswerCard` renders a gap outcome as an explicit "Not
+  captured" notice that names the agenda — the refusal is designed as the hero moment, not an
+  error state. `GapAgenda` renders open questions grouped by asset with asked-dates: literally
+  the printout to bring to the next interview. `SourcePopover` reused from 004 unchanged
+  (frozen text + live re-check) — the chassis component story holds across apps. No new colors,
+  no charts; this shell is text-first by design.
 - 2026-08-30: API layer, tests first (`/api/knowledge/transcripts` + `/{id}/ingest`,
   `/api/knowledge/entries`, `/api/qa` POST+history, `/api/gaps`, `/api/resolve`, per-draft
   decision + common router; `make demo005` on port 8005, fleet seeding reused from app-001 so the
