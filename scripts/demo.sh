@@ -15,8 +15,10 @@ case "$APP" in
     FACTORY="apps.m002_procurement.main:create_demo_app"; PORT=8002 ;;
   simulator)
     FACTORY="apps.m003_simulator.main:create_demo_app"; PORT=8003 ;;
+  transparency)
+    FACTORY="apps.m004_transparency.main:create_demo_app"; PORT=8004 ;;
   *)
-    echo "unknown app '$APP' (maintenance|procurement|simulator)" >&2; exit 1 ;;
+    echo "unknown app '$APP' (maintenance|procurement|simulator|transparency)" >&2; exit 1 ;;
 esac
 
 # Pick up local secrets/config (.env is gitignored): ANTHROPIC_API_KEY,

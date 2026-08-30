@@ -43,6 +43,15 @@ Demo script; pytest; click three random claims live and resolve each to its sour
 
 ## Decisions & learnings (living log)
 
+- 2026-08-30: API layer (`/api/portfolio`, `/api/risk`, `POST /api/statement/draft`,
+  `GET /api/statement`, per-section `POST /api/drafts/{id}/decision`, `GET /api/resolve?ref=` +
+  common router; `make demo004` on port 8004). Tests first this time — 003's TDD miss not
+  repeated. `GET /api/statement` returns the newest draft per section (`DISTINCT ON`), so a
+  re-draft supersedes prior sections without touching their decision history (tested). The
+  rejected-statement path is proven leak-free: 502, the bad ref never in the response, and the
+  statement endpoint still empty — "a claim without a source is not rendered" is now an API test,
+  not a UI promise. `/api/resolve` re-resolves a ref live against the tables, so the provenance
+  panel can prove a citation is a real row, not just frozen text.
 - 2026-08-30: Domain core built TDD (`apps/m004_transparency/`: store, risk, schemas, claims,
   agent — 24 tests). The 002 move repeated deliberately: **risk is computed, not opined** — a rule
   engine (`risk.py`, fixed AS_OF so signals never depend on the demo date) fires five signal types
