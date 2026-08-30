@@ -83,6 +83,7 @@ def test_diagnose_creates_pending_draft(api: TestClient) -> None:
     assert draft["status"] == "pending"
     assert draft["payload"]["asset_id"] == "P-101"
     assert draft["provenance"]["tool_events"][0]["name"] == "query_telemetry"
+    assert Decimal(draft["cost_nok"]) == Decimal(body["total_cost_nok"])
 
 
 def test_diagnose_healthy_asset_409(api: TestClient) -> None:

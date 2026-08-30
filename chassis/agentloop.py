@@ -43,15 +43,15 @@ class UnknownToolError(AgentLoopError):
     """The model called a tool the loop does not provide."""
 
 
-class _MessagesAPI(Protocol):
-    def create(self, **kwargs: Any) -> Any: ...
-
-
 class LLMClient(Protocol):
-    """Structural type for the Anthropic client (and test fakes)."""
+    """Structural type for the Anthropic client (and test fakes).
+
+    `messages` is deliberately Any: the real SDK's `create` has a fully typed
+    signature that a `(**kwargs)` protocol method would reject.
+    """
 
     @property
-    def messages(self) -> _MessagesAPI: ...
+    def messages(self) -> Any: ...
 
 
 @dataclass(frozen=True)

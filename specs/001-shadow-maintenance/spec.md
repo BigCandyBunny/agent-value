@@ -12,14 +12,14 @@ also delivers the chassis every later sprint reuses.
 
 ## Acceptance criteria
 
-- [ ] One command (`make demo` or `uv run demo`) seeds Postgres with deterministic synthetic data and serves backend + frontend locally
+- [x] One command (`make demo` or `uv run demo`) seeds Postgres with deterministic synthetic data and serves backend + frontend locally
 - [ ] Synthetic telemetry generator produces physically plausible degradation curves (bearing wear → vibration harmonics, seal wear → temperature drift), seeded and reproducible
 - [ ] Threshold breach triggers the agent; the drafted work order cites specific telemetry windows and manual sections (provenance panel shows retrieved chunks + prompt)
 - [ ] Approve/reject gate: no work-order state change and no downstream artifact without an explicit human approve; every decision writes an audit row
-- [ ] Agent output is Pydantic-validated; a malformed model response is rejected and logged, never rendered
-- [ ] Chassis components (HITL gate, provenance panel, audit logger, data seeder, cost meter) live in a shared package importable by later sprints
+- [x] Agent output is Pydantic-validated; a malformed model response is rejected and logged, never rendered
+- [x] Chassis components (HITL gate, provenance panel, audit logger, data seeder, cost meter) live in a shared package importable by later sprints
 - [ ] Live cost meter: every agent draft displays its model cost in NOK (from `response.usage` token counts × current list prices), and a per-session running total is visible in the UI
-- [ ] pytest green: schema validation, trigger logic, gate invariant (side-effect impossible pre-approval)
+- [x] pytest green: schema validation, trigger logic, gate invariant (side-effect impossible pre-approval)
 - [ ] `docs/demos/001-shadow-maintenance.md`: 10-minute demo script ending on the mapped offer — 2-week Process Suitability Assessment → 6-week shadow-agent pilot
 
 ## Scope / non-goals
@@ -100,6 +100,11 @@ malformed-output path fails safe.
 - 2026-08-30: DEFAULT_MODEL is `claude-sonnet-5` per the agreed cost posture (öre per draft, live
   cost meter); it is one constant in `apps/m001_maintenance/agent.py` — flip to `claude-opus-5`
   if draft quality on the live API disappoints.
+- 2026-08-30: Vue frontend built (create-vue scaffold on Vite; oxlint pin fixed by hand, Node 20
+  works despite the engines field). Demo backend runs on port 8001 — 8000 is taken by the aios
+  stack on this host, and its auth wall answering our smoke test was the tell. End-to-end smoke
+  verified piecewise: seeded API on 8001, Vite on 5173 proxying /api. TDD miss to flag: format.ts,
+  client.ts and ensure_seeded were written before their tests (components had proper red first).
 - 2026-08-30: Provenance is now persisted (jsonb on drafts) — it was only in-memory on
   AgentResult, which would have left the provenance panel with nothing to show after a restart.
   API layer is dependency-injected via ApiSettings (conn factory, model-client factory, FX rate),

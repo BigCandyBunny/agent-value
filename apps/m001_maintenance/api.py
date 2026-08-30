@@ -211,6 +211,13 @@ def create_app(settings: ApiSettings) -> FastAPI:
         if row is None:
             raise HTTPException(status_code=404, detail=f"no draft {draft_id}")
         asset_id, payload, provenance, status, created_at = row
+        with conn.cursor() as cur:
+            cur.execute(
+                "SELECT COALESCE(SUM(cost_nok), 0) FROM agent_steps "
+                "WHERE draft_id = %s",
+                (draft_id,),
+            )
+            cost_row = cur.fetchone()
         return {
             "draft_id": str(draft_id),
             "asset_id": asset_id,
@@ -218,6 +225,7 @@ def create_app(settings: ApiSettings) -> FastAPI:
             "provenance": provenance,
             "status": status,
             "created_at": created_at.isoformat(),
+            "cost_nok": str(cost_row[0]) if cost_row is not None else "0",
         }
 
     @app.post("/api/drafts/{draft_id}/decision")
