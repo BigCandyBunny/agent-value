@@ -87,3 +87,16 @@ malformed-output path fails safe.
   `FOR UPDATE` and a UNIQUE decision-per-draft constraint so a double decision fails at both the
   app and schema level. An unreachable test DB fails the suite loudly rather than skipping —
   a green run must mean the DB layer actually ran.
+- 2026-08-30: Agent loop is a generic chassis component (`chassis/agentloop.py`) — apps supply
+  tools, prompts, and a Pydantic output schema; this is the reuse seam for sprints 002–005. The
+  model returns its draft by calling a `submit_draft` tool whose input_schema is the Pydantic
+  `model_json_schema()`, so the whole exchange stays in tool-use space and validation reuses the
+  agentio boundary. The loop keeps `last_steps` across a failed run: a rejected submission still
+  cost money and still lands in agent_steps, with an `agent_output_rejected` audit row and no draft.
+- 2026-08-30: Manual retrieval is Postgres FTS (tsvector), not pgvector — Anthropic has no
+  embeddings API, FTS is deterministic, and the corpus is six sections. Revisit only if a real
+  corpus outgrows it. Manual content is loudly fictional (P-100 series) so it cannot read as a
+  real OEM's manual.
+- 2026-08-30: DEFAULT_MODEL is `claude-sonnet-5` per the agreed cost posture (öre per draft, live
+  cost meter); it is one constant in `apps/m001_maintenance/agent.py` — flip to `claude-opus-5`
+  if draft quality on the live API disappoints.
