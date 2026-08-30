@@ -1,7 +1,10 @@
-.PHONY: demo db test gate
+.PHONY: demo demo002 db test gate
 
-demo: ## start Postgres, backend (:8000) and frontend (:5173)
-	./scripts/demo.sh
+demo: ## start Postgres, app-001 backend (:8001) and frontend (:5173)
+	./scripts/demo.sh maintenance
+
+demo002: ## start Postgres, app-002 backend (:8002) and frontend (:5173)
+	./scripts/demo.sh procurement
 
 db:
 	docker compose up -d --wait

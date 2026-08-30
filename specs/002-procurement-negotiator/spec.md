@@ -35,7 +35,7 @@ demo line is "the agent cannot buy from a supplier you couldn't defend under Åp
 - [x] Supplier registry schema + seeder
 - [x] Constraint gate + adversarial tests (bypass attempts)
 - [x] Agent loop: sourcing, drafting, ranking with output schemas
-- [ ] Vue: shortage board, negotiation tree, bid comparison with gate verdicts
+- [x] Vue: shortage board, negotiation tree, bid comparison with gate verdicts
 - [ ] Demo script + offer one-pager
 
 ## Verification
@@ -65,7 +65,14 @@ gate live.
   `assert_acceptable` at approval time — constraints can change between draft and decision, and
   the test tightens max price after sourcing and asserts the approval 409s with the draft still
   pending. Approving a draft with no gate-passing bid is 409; rejection reopens the shortage.
-- 2026-08-30: Registry: 6 hand-planted fictional suppliers the demo narrates (legit winner,
+- 2026-08-30: Vue. One Vite project carries both demos: `VITE_APP` selects the shell
+  (AppMaintenance/AppProcurement), `VITE_API_TARGET` the proxy (8001/8002), so
+  `./scripts/demo.sh procurement` / `make demo002` runs app 002 with the same toolchain and the
+  shared component library (StatusPill, CostMeter, HitlGate, ProvenancePanel reused unchanged).
+  New components mounted-tested: BidTable (gate verdict chips, code-selected winner marked, and
+  an explicit "no bid passed the gate" notice) and NegotiationTree (thread per vendor, email
+  drafts flagged "draft — not sent", per-thread rationale + gate reasons, selected-by-gate
+  badge). Smoke: 002 backend seeds and serves the board; Vite proxies it in procurement mode.
   cheapest-but-flagged, slow, uncertified, fast-premium, unknown-ESG) + 45 deterministic
   generated rows; constraints per commodity in Postgres (SKF-6205: ≤800 NOK, ≤14 d, ISO9001,
   ESG verified).

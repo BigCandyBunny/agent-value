@@ -1,9 +1,21 @@
 #!/usr/bin/env bash
-# Start the sprint-001 demo: Postgres (docker), FastAPI backend, Vite frontend.
-# Requires AGENT_VALUE_USD_NOK (today's USD->NOK rate) and Anthropic credentials
-# (ANTHROPIC_API_KEY or an `ant auth` profile) for live diagnosis.
+# Start a demo: Postgres (docker), FastAPI backend, Vite frontend.
+#   ./scripts/demo.sh              -> app 001 (maintenance) on :8001
+#   ./scripts/demo.sh procurement  -> app 002 (procurement) on :8002
+# Requires AGENT_VALUE_USD_NOK (today's USD->NOK rate) and Anthropic
+# credentials (.env: ANTHROPIC_API_KEY [+ ANTHROPIC_WORKSPACE_ID]).
 set -euo pipefail
 cd "$(dirname "$0")/.."
+
+APP="${1:-maintenance}"
+case "$APP" in
+  maintenance)
+    FACTORY="apps.m001_maintenance.main:create_demo_app"; PORT=8001 ;;
+  procurement)
+    FACTORY="apps.m002_procurement.main:create_demo_app"; PORT=8002 ;;
+  *)
+    echo "unknown app '$APP' (maintenance|procurement)" >&2; exit 1 ;;
+esac
 
 # Pick up local secrets/config (.env is gitignored): ANTHROPIC_API_KEY,
 # ANTHROPIC_WORKSPACE_ID (identity-linked keys), AGENT_VALUE_USD_NOK.
@@ -22,8 +34,7 @@ fi
 
 docker compose up -d --wait
 
-# 8000 is taken by another stack on this host; the vite proxy targets 8001.
+# 8000 is taken by another stack on this host; demo apps use 8001/8002.
 trap 'kill 0' EXIT
-uv run --frozen uvicorn --factory apps.m001_maintenance.main:create_demo_app \
-  --port 8001 &
-cd frontend && npm run dev
+uv run --frozen uvicorn --factory "$FACTORY" --port "$PORT" &
+cd frontend && VITE_APP="$APP" VITE_API_TARGET="http://127.0.0.1:$PORT" npm run dev

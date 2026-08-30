@@ -41,4 +41,16 @@ defineProps<{ status: string }>()
   background: #fdecea;
   color: #b02a37;
 }
+.pill-open {
+  background: #fff3e0;
+  color: #b26a00;
+}
+.pill-sourcing {
+  background: #e3f2fd;
+  color: #1565c0;
+}
+.pill-resolved {
+  background: #e6f4ea;
+  color: #1e7e34;
+}
 </style>
