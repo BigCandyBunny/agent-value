@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Five Demos — Key Elements</title>
+<style>
+  :root {
+    --ink: #1f2933; --muted: #7b8794; --accent: #1565c0; --rule: #e4e9ee;
+    --surface: #ffffff; --ground: #f7f9fa; --moment-bg: #eef4fb;
+    --offer-bg: #e8f3ec; --offer-edge: #1e7e34;
+  }
+  body { margin: 0; background: var(--ground); color: var(--ink);
+         font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 880px; margin: 0 auto; padding: 2.5rem 1.5rem 4rem; }
+  header.doc { border-bottom: 3px solid var(--accent); margin-bottom: 1.5rem; padding-bottom: 1rem; }
+  h1 { font-size: 1.7rem; margin: 0 0 0.4rem; }
+  .subtitle { color: var(--muted); margin: 0; }
+  section { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px;
+            padding: 1.4rem 1.7rem; margin-bottom: 1.4rem; }
+  h2 { font-size: 1.15rem; margin: 0 0 0.15rem; color: var(--accent); }
+  .aud { color: var(--muted); font-size: 0.9rem; margin: 0 0 0.8rem; }
+  h3 { font-size: 0.95rem; margin: 1rem 0 0.35rem; }
+  ul { margin: 0.3rem 0; padding-left: 1.3rem; }
+  li { margin-bottom: 0.3rem; }
+  .numbers { background: var(--moment-bg); border-left: 4px solid var(--accent);
+             border-radius: 6px; padding: 0.6rem 1rem; margin: 0.6rem 0; font-size: 0.92rem; }
+  .offer { background: var(--offer-bg); border-left: 4px solid var(--offer-edge);
+           border-radius: 6px; padding: 0.6rem 1rem; margin: 0.8rem 0 0; font-size: 0.92rem; }
+  .kpi { font-variant-numeric: tabular-nums; font-weight: 600; }
+  q { font-style: italic; }
+  footer { color: var(--muted); font-size: 0.85rem; margin-top: 2rem; }
+</style>
+</head>
+<body>
+<main>
+
+<header class="doc">
+  <h1>Five Demos — Key Elements</h1>
+  <p class="subtitle">Companion NotebookLM source to the Agentic-Era Brief · distilled from the
+  10-minute demo scripts in <code>docs/demos/</code> · all figures measured on our own runs
+  (Claude Sonnet, 2026-08-30, FX 10.4 USD/NOK) · all data synthetic; nothing is ever sent
+  externally; in every demo the agent proposes and a human dispatches</p>
+</header>
+
+<section>
+  <h2>Demo 001 · Shadow Maintenance Planner</h2>
+  <p class="aud">Audience: plant / maintenance / operations decision makers, Nordic process industry</p>
+  <div class="numbers"><span class="kpi">0.39–0.49 NOK</span> per drafted work order ·
+  <span class="kpi">~19 s</span> from telemetry breach to complete draft · every repair step
+  carries a manual citation, enforced by code</div>
+  <h3>Key moments</h3>
+  <ul>
+    <li>Fleet view design rule: a dead sensor renders "no data", never "healthy" — absence of
+      evidence is never evidence of absence.</li>
+    <li>The draft itself: root-cause hypothesis with the numbers it used; <strong>first repair
+      step is lockout/tagout with its manual section cited</strong>; parts checked against stock
+      before listing; an honest confidence figure.</li>
+    <li>The provenance panel: exact prompts, every tool call, every retrieved manual chunk —
+      including the differential diagnosis (it searched imbalance and misalignment before
+      concluding bearing wear). The auditor's "why" has a standing answer.</li>
+    <li>The gate: no work order exists until a human clicks approve; every decision writes an
+      audit row. Autonomy is earned — shadow → recommend → bounded autonomy against a measured
+      accuracy record (the Trust Horizon).</li>
+  </ul>
+  <h3>Objections, answered</h3>
+  <ul>
+    <li><em>Hallucination?</em> The schema rejects any step without a citation, any field it
+      doesn't know — including an <code>approved</code> flag. Rejected output is logged, never rendered.</li>
+    <li><em>Union / works council?</em> The system observes machines, not people; no individual
+      performance metrics exist in the data model; the technician's judgment is structurally required.</li>
+    <li><em>Cost at scale?</em> 50 work orders a day ≈ under 10,000 NOK a year of model cost.</li>
+  </ul>
+  <div class="offer"><strong>Offer:</strong> 2-week fixed-price Process Suitability Assessment
+  (ranked list of where an agent is safe and worth it), then a 6-week shadow-agent pilot on one
+  asset class ending in a measured accuracy score and a defensible go/no-go.</div>
+</section>
+
+<section>
+  <h2>Demo 002 · Procurement Negotiator</h2>
+  <p class="aud">Audience: procurement / supply-chain / CFO-track, Nordic SME and mid-market</p>
+  <div class="numbers"><span class="kpi">0.35–0.41 NOK</span> per sourcing proposal ·
+  <span class="kpi">~25 s</span> from shortage to ranked proposal with a drafted RFQ email per
+  vendor · the cheapest bid on the board is <strong>blocked live</strong> with the reason printed</div>
+  <h3>Key moments</h3>
+  <ul>
+    <li>The blocked-bid moment: the cheapest offer (about half the winner's price) is refused by
+      a deterministic gate reading the registry — transparency due-diligence status "flagged".
+      <q>No prompt injection, no clever wording, no bad model day can flip it.</q> The schema
+      physically rejects agent output that even carries a verdict field.</li>
+    <li>Code, not the agent, selects the winner: the first <em>admissible</em> bid in the
+      agent's ranking. The agent proposes value; the gate decides legality.</li>
+    <li>The second lock: approval re-checks the gate at decision time — constraints changed
+      between draft and signature means the approval is refused. The window for buying the
+      wrong thing is zero.</li>
+    <li>Åpenhetsloven angle: <q>your due-diligence statement, enforced at the moment of
+      purchase instead of audited after it.</q></li>
+  </ul>
+  <h3>Objections, answered</h3>
+  <ul>
+    <li><em>The agent avoided the bad supplier anyway — why the gate?</em> It did, on a good
+      day. The gate is for the other days, and it's what the auditor accepts: model behaviour is
+      not a control; a database constraint is.</li>
+    <li><em>Maverick buying?</em> The gate fails any supplier not in the registry — the agent
+      cannot introduce an unvetted vendor. A control most manual processes lack.</li>
+    <li><em>Messy supplier data?</em> The pilot starts with the registry build — deliberate
+      value even if the agent never runs.</li>
+  </ul>
+  <div class="offer"><strong>Offer:</strong> procurement shadow pilot on one commodity class,
+  4–6 weeks: real constraints in the gate, agent drafting in shadow, buyers keep deciding;
+  deliverable is a measured hit rate plus a gate the compliance team owns from day one.</div>
+</section>
+
+<section>
+  <h2>Demo 003 · Strategy Simulator</h2>
+  <p class="aud">Audience: CFO / strategy / plant economics — lands hardest with people who
+  distrust "AI does the math"</p>
+  <div class="numbers"><span class="kpi">0.08 NOK</span> per simulation · <span class="kpi">~6 s</span>
+  end to end · 5,000 seeded Monte Carlo paths · two live runs returned <strong>bit-identical</strong>
+  statistics · a clarifying question costs 0.04 NOK</div>
+  <h3>Key moments</h3>
+  <ul>
+    <li>The contract: <q>the model is not allowed to do arithmetic at all.</q> It translates the
+      executive's question into simulation parameters and narrates results; a validator between
+      its prose and the screen rejects any number the engine didn't produce.</li>
+    <li>The vague question first: <q>What happens if energy gets expensive?</q> draws a
+      clarifying question, not a guess — it is not allowed to invent a scenario.</li>
+    <li>Reproducibility as the quiet killer feature: re-run the board deck's scenario next
+      quarter and get the same numbers to the last digit. Try that with a spreadsheet ten
+      people have touched — or a chatbot.</li>
+    <li>The validator war story: it rejected our own model three times in development (a derived
+      average, our own parser's thousands-separator bug, a percentile label) — each rejection is
+      in the spec log with a regression test. Enforcement, not promises.</li>
+  </ul>
+  <h3>Objections, answered</h3>
+  <ul>
+    <li><em>Why not just ask the LLM?</em> Ask twice, get two numbers and no seed. Here the model
+      never produces a number, so it cannot hallucinate one.</li>
+    <li><em>Monte Carlo isn't new.</em> Correct — the new part is the interface: board questions
+      in Norwegian, translation now cheap, auditable, and refusing to guess.</li>
+    <li><em>What are the distributions based on?</em> Volatilities are visible inputs, yours to
+      set; nothing learned or hidden.</li>
+  </ul>
+  <div class="offer"><strong>Offer:</strong> half-day strategy stress-test workshop — three
+  scenarios the board actually argues about, one controller who owns the cost model; leave with
+  the distributions, the tornado, and a fixed-price proposal — or nothing further, keeping the
+  afternoon's results.</div>
+</section>
+
+<section>
+  <h2>Demo 004 · Transparency Auditor (Åpenhetsloven)</h2>
+  <p class="aud">Audience: compliance leads, CFOs, sustainability/procurement officers of
+  companies covered by Åpenhetsloven</p>
+  <div class="numbers"><span class="kpi">~0.5 NOK</span> per drafted due-diligence statement ·
+  <span class="kpi">~25 s</span> · 80-supplier synthetic portfolio, 5 planted red flags,
+  <strong>5/5 surfaced — recall is a test in the repo, not a slide claim</strong>; zero clean
+  suppliers flagged</div>
+  <h3>Key moments</h3>
+  <ul>
+    <li>The verbatim opening disclaimer — it is positioning, not a hedge: <q>work-product
+      support for your own compliance process, not legal advice. The tool drafts; your
+      compliance function reviews, decides and signs — and that division of labour is enforced
+      in the software.</q></li>
+    <li>Risk computed, not opined: rules over the portfolio tables fire the flags (high-risk
+      sector-geography, missing social certs, stale audits over a spend threshold, adverse
+      media, tier-2 exposure) — every signal lists the rows that prove it. The tier-2 story:
+      the clean Norwegian tier-1 whose DR-Congo cobalt sub-supplier is the real exposure.</li>
+    <li>No source, no render: every claim carries source refs resolved against the database;
+      one unresolvable ref rejects the whole statement. Click any claim → get the row — the
+      audit conversation with Forbrukertilsynet you actually want.</li>
+    <li>Section-by-section sign-off by a named human; DRAFT watermark drops only on approval;
+      re-drafts preserve decision history. The honest war stories: the validator caught our own
+      model citing real-but-irrelevant rows (resolvability ≠ relevance — and we say the next
+      maturity step to the prospect's face), and once submitting the statement as one JSON
+      string — both are regression tests now.</li>
+  </ul>
+  <h3>Objections, answered</h3>
+  <ul>
+    <li><em>Is this legal advice?</em> No — and that's load-bearing. Counsel stays the author of
+      the compliance position; we industrialise the evidence underneath it.</li>
+    <li><em>Our risk model is more nuanced.</em> Good — the rules are deliberately readable so
+      your team owns them; the review starts from your methodology.</li>
+    <li><em>We do this in Excel.</em> Once a year, painfully, with no trail from sentence to
+      cell. Ask whoever wrote last year's statement how long the evidence hunt took.</li>
+  </ul>
+  <div class="offer"><strong>Offer:</strong> Åpenhetsloven readiness review — fixed price, two
+  weeks: map data sources against what the statement needs, encode a first version of the risk
+  rules, run the pipeline on an anonymised extract; keep the gap list, the exposure map, and a
+  fixed-price build proposal either way.</div>
+</section>
+
+<section>
+  <h2>Demo 005 · Knowledge Capture (retiring operators)</h2>
+  <p class="aud">Audience: plant managers, operations directors, HR/competence leads facing the
+  retirement wave</p>
+  <div class="numbers"><span class="kpi">~0.20 NOK</span> to structure one interview transcript
+  (~14 s) · <span class="kpi">~0.10 NOK</span> per answered question (~6 s) · a full session —
+  three interviews ingested, three questions answered — cost <span class="kpi">0.87 NOK</span> ·
+  recall of every planted knowledge item is a pytest test</div>
+  <h3>Key moments</h3>
+  <ul>
+    <li>The works-council answer, delivered before anyone asks — it decides deployability:
+      knowledge <strong>about assets, not data about people</strong>; no performance metrics on
+      individuals; voluntary open interviews; the operator sees what is kept; the works council
+      is in the pilot design meeting by default.</li>
+    <li>The cited answer: <q>the junior tech doesn't get "the AI says so" — they get "Odd said
+      so, interview one, passage three",</q> with the passage re-checked live against the database.</li>
+    <li>The trust moment: ask what nobody taught it → <em>Not captured.</em> No invented
+      procedure — in a plant, a hallucinated maintenance step is a safety incident. The rule is
+      structural: an answer may only cite passages its own search returned.</li>
+    <li>The refusal is not a dead end: the question becomes line one of the next interview's
+      agenda, grouped by asset. The gap report is the product as much as the answers are — it
+      makes every remaining interview hour with the retiring operator count.</li>
+    <li>The economics line: ten interviews before November ≈ two kroner of model cost to capture
+      a career. The scarce resource is the operator's remaining Tuesdays.</li>
+  </ul>
+  <h3>Objections, answered</h3>
+  <ul>
+    <li><em>GDPR / the union will block this.</em> The design starts there — there is nothing to
+      surveil with.</li>
+    <li><em>Why not better documentation?</em> Thirty years of documentation projects say the
+      knowledge doesn't come out that way; it comes out as answers to real questions.</li>
+    <li><em>What if it makes something up?</em> It structurally can't render it; the failure
+      mode is "not captured yet", never a wrong procedure.</li>
+  </ul>
+  <div class="offer"><strong>Offer:</strong> knowledge-capture pilot for one crew — interview
+  program designed with the works council, first three sessions with one retiring operator, the
+  assistant deployed on the captured corpus, gap-driven agenda handed over. Fixed scope.</div>
+</section>
+
+<section>
+  <h2>Cross-cutting lines worth keeping verbatim</h2>
+  <ul>
+    <li><q>The agent proposes; a human dispatches.</q> — every demo, the same gate.</li>
+    <li><q>Model behaviour is not a control; a database constraint is.</q> — 002, and the suite's thesis.</li>
+    <li><q>The model never does the math — a solver does.</q> — 003.</li>
+    <li><q>A claim without a source is not rendered.</q> — 004.</li>
+    <li><q>Not captured — never a wrong procedure.</q> — 005.</li>
+    <li>One person, five working apps, one chassis — and every validator rejection of our own
+      model is logged with a regression test. Enforcement over promises is the brand.</li>
+  </ul>
+</section>
+
+<footer>agent-value · docs/demo-key-elements.html · companion to docs/agentic-era-brief.html ·
+full scripts with timings and prep in docs/demos/</footer>
+
+</main>
+</body>
+</html>
