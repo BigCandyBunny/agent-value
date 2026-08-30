@@ -28,7 +28,10 @@ class AlreadyDecidedError(Exception):
 
 
 def create_draft(
-    conn: psycopg.Connection, asset_id: str, payload: dict[str, object]
+    conn: psycopg.Connection,
+    asset_id: str,
+    payload: dict[str, object],
+    provenance: dict[str, object] | None = None,
 ) -> uuid.UUID:
     """Insert a new draft in status 'pending' and write its audit row.
 
@@ -36,6 +39,7 @@ def create_draft(
         conn: Open connection; committed on success.
         asset_id: Asset the draft belongs to.
         payload: Schema-validated draft content (validate before calling).
+        provenance: Prompts and tool traffic that produced the draft.
 
     Returns:
         The new draft's ID.
@@ -44,8 +48,9 @@ def create_draft(
     """
     with conn.cursor() as cur:
         cur.execute(
-            "INSERT INTO drafts (asset_id, payload) VALUES (%s, %s) RETURNING draft_id",
-            (asset_id, json.dumps(payload)),
+            "INSERT INTO drafts (asset_id, payload, provenance) "
+            "VALUES (%s, %s, %s) RETURNING draft_id",
+            (asset_id, json.dumps(payload), json.dumps(provenance or {})),
         )
         row = cur.fetchone()
         if row is None:

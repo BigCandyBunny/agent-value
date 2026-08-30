@@ -6,6 +6,7 @@ Author: Leif Naess
 import json
 import logging
 import uuid
+from dataclasses import asdict
 from typing import Any
 
 import psycopg
@@ -184,7 +185,12 @@ def diagnose_breach(
         conn.commit()
         _record_steps(conn, model, loop)
         raise
-    draft_id = create_draft(conn, breach.asset_id, result.draft.model_dump(mode="json"))
+    draft_id = create_draft(
+        conn,
+        breach.asset_id,
+        result.draft.model_dump(mode="json"),
+        provenance=asdict(result.provenance),
+    )
     for step in result.steps:
         record_agent_step(conn, model, step.usage, step.cost_nok, draft_id=draft_id)
     return draft_id, result

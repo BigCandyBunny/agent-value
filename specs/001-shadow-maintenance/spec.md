@@ -100,3 +100,10 @@ malformed-output path fails safe.
 - 2026-08-30: DEFAULT_MODEL is `claude-sonnet-5` per the agreed cost posture (öre per draft, live
   cost meter); it is one constant in `apps/m001_maintenance/agent.py` — flip to `claude-opus-5`
   if draft quality on the live API disappoints.
+- 2026-08-30: Provenance is now persisted (jsonb on drafts) — it was only in-memory on
+  AgentResult, which would have left the provenance panel with nothing to show after a restart.
+  API layer is dependency-injected via ApiSettings (conn factory, model-client factory, FX rate),
+  so the full HTTP surface is tested against the real DB with a scripted model client. Fleet
+  status has three values — ok/alert/no-data — because an asset without telemetry must never
+  render as healthy. The 502 path is tested to leak nothing of a rejected payload into the
+  response body.

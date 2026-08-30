@@ -26,6 +26,7 @@ CREATE TABLE IF NOT EXISTS drafts (
     draft_id    uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     asset_id    text NOT NULL REFERENCES assets(asset_id),
     payload     jsonb NOT NULL,
+    provenance  jsonb NOT NULL DEFAULT '{}'::jsonb,
     status      text NOT NULL DEFAULT 'pending'
                 CHECK (status IN ('pending', 'approved', 'rejected')),
     created_at  timestamptz NOT NULL DEFAULT now()
