@@ -10,3 +10,4 @@ dist/
 *.egg-info/
 .DS_Store
 .demo/
+.claude/hooks/GUARD_OFF
