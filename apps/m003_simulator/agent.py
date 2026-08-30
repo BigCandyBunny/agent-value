@@ -50,7 +50,8 @@ EXTRACTION_PROMPT = (
 
 NARRATION_PROMPT = (
     "Write a 3-5 sentence executive summary of this simulation in plain "
-    "business language. Use ONLY the figures listed below, verbatim (you may "
+    "business language, as flowing prose only — no markdown, no headings, "
+    "no bullet points. Use ONLY the figures listed below, verbatim (you may "
     "round to the same precision shown, use MNOK, or express the probability "
     "in percent). Do not derive any new number: no differences, ratios, "
     "averages, per-unit values, or percentage changes you compute yourself — "
