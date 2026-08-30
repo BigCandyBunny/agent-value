@@ -13,7 +13,7 @@ document in the provenance panel, and human sign-off required per section.
 
 - [x] Synthetic portfolio: ~80 suppliers with country, sector, certifications, tier-2 relations, plus a handful of planted red flags
 - [x] Agent produces a risk ranking with stated reasons; every planted red flag is surfaced (recall test) and no clean supplier is flagged high-risk without a cited reason
-- [ ] Drafted due-diligence statement in which each claim carries a source reference resolvable in the provenance panel; a claim without a source fails validation and is not rendered
+- [x] Drafted due-diligence statement in which each claim carries a source reference resolvable in the provenance panel; a claim without a source fails validation and is not rendered
 - [x] Section-by-section HITL sign-off using the chassis gate; unsigned sections are watermarked DRAFT
 - [ ] pytest green; `docs/demos/004-transparency-auditor.md` demo script ending on the mapped offer — Åpenhetsloven readiness review (fixed-price, 2 weeks)
 - [ ] Demo script includes the explicit disclaimer framing: work-product support for the client's own compliance process, not legal advice
@@ -43,6 +43,24 @@ Demo script; pytest; click three random claims live and resolve each to its sour
 
 ## Decisions & learnings (living log)
 
+- 2026-08-30 (live): Two model-facing findings, each now a regression test — the live run earns
+  its keep for the fourth sprint running. (1) The first draft passed validation with all five
+  flagged suppliers correctly cited, but the organisation section's aggregate claims ("80
+  suppliers", "Poland (16)") cited real-but-*irrelevant* supplier rows — the validator proves a
+  ref exists, not that it supports the sentence, and the model had no citable ref for
+  portfolio-level facts. Fix: a `portfolio:summary` ref resolving to the computed aggregates,
+  surfaced in the summary tool output and named in the prompt; the second run cited it for every
+  aggregate claim unprompted-beyond-that. Ref-resolvability ≠ ref-relevance is now a stated demo
+  point (and claim-support checking is honest upsell territory). (2) The second run's model
+  submitted the whole statement as a JSON-encoded *string* under "sections" — a schema failure,
+  and the retry only covered claim-validation rejections, so it 502'd. Fix: malformed submissions
+  share the same single-retry-with-feedback path. Also learned: the pytest suite drops the shared
+  demo schema — don't run tests mid-demo.
+- 2026-08-30 (live, final): 21.1 s, 3 calls, **0.4152 NOK** per statement (first run 23.5 s,
+  0.4245 NOK; FX 10.4). Verified over live HTTP: section sign-off flips only its own section,
+  a second decision 409s, a re-draft supersedes all three sections while keeping the old
+  decision history, `/api/resolve` resolves all four ref kinds, the rejected run's cost landed
+  in the audit trail, and the 502 leaked nothing of the rejected draft.
 - 2026-08-30: Vue (`make demo004`, fourth shell in the shared Vite project; tests first, 11 new).
   The exposure map is HTML bars, not SVG — single measure, single validated hue (#2a78d6, no new
   palette pairs, so no new validator run), score labels in ink, signal reasons + ref chips inline

@@ -10,6 +10,7 @@ Author: Leif Naess
 
 import random
 import re
+from collections import Counter
 from dataclasses import dataclass
 from datetime import date, timedelta
 from decimal import Decimal
@@ -164,7 +165,7 @@ _GEN_SECTORS = [
 ]
 _GEN_SOCIAL_CERTS = ["Sedex SMETA", "amfori BSCI", "SA8000"]
 
-_REF_RE = re.compile(r"^(supplier|relation|doc):([A-Za-z0-9_-]+)$")
+_REF_RE = re.compile(r"^(supplier|relation|doc|portfolio):([A-Za-z0-9_-]+)$")
 
 
 @dataclass(frozen=True)
@@ -375,6 +376,25 @@ def resolve_source(conn: psycopg.Connection, ref: str) -> str | None:
     if match is None:
         return None
     kind, key = match.groups()
+    if kind == "portfolio":
+        # Live regression: aggregate claims had no citable source, so the
+        # model cited real-but-irrelevant supplier rows. Portfolio-level
+        # facts resolve to the computed aggregates themselves.
+        if key != "summary":
+            return None
+        suppliers = list_suppliers(conn)
+        tiers = Counter(s.tier for s in suppliers)
+        countries = Counter(s.country for s in suppliers)
+        sectors = Counter(s.sector for s in suppliers)
+        return (
+            f"Portfolio summary: {len(suppliers)} suppliers, "
+            f"{tiers[1]} tier-1 and {tiers[2]} tier-2, across "
+            f"{len(countries)} countries ("
+            + ", ".join(f"{c}×{n}" for c, n in countries.most_common())
+            + f") and {len(sectors)} sectors ("
+            + ", ".join(f"{s}×{n}" for s, n in sectors.most_common())
+            + ")"
+        )
     if kind == "supplier":
         supplier = get_supplier(conn, key)
         if supplier is None:

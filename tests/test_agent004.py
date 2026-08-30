@@ -3,6 +3,7 @@
 Author: Leif Naess
 """
 
+import json
 from decimal import Decimal
 
 import psycopg
@@ -12,6 +13,7 @@ from apps.m004_transparency.agent import build_tools, draft_statement
 from apps.m004_transparency.claims import UnresolvableSourceError
 from apps.m004_transparency.risk import detect_signals
 from apps.m004_transparency.store import init_app_schema, seed_portfolio
+from chassis.agentio import MalformedAgentOutput
 from chassis.agentloop import SUBMIT_TOOL
 from chassis.costs import CostMeter
 from tests.fakes import FakeClient, response, tool_use
@@ -38,6 +40,7 @@ def test_tools_execute_against_portfolio(portfolio: psycopg.Connection) -> None:
     }
     summary = tools["get_portfolio_summary"].fn({})
     assert "80" in summary
+    assert "portfolio:summary" in summary
     signals = tools["get_risk_signals"].fn({})
     assert "port-textil" in signals and "supplier:port-textil" in signals
     details = tools["get_supplier_details"].fn({"supplier_id": "port-agri"})
@@ -95,6 +98,50 @@ def test_bad_ref_gets_one_retry_with_feedback(
     retry_prompt = client.requests[1]["messages"][0]["content"]
     assert "supplier:port-ghost" in retry_prompt
     assert len(draft_ids) == 3
+
+
+def test_double_encoded_submission_gets_one_retry(
+    portfolio: psycopg.Connection,
+) -> None:
+    # Live regression: the model submitted the whole statement as a
+    # JSON-encoded STRING under "sections" instead of an object array.
+    statement = valid_statement(detect_signals(portfolio))
+    wrapped = {"sections": json.dumps(statement)}
+    client = FakeClient(
+        [
+            response("tool_use", [tool_use(SUBMIT_TOOL, wrapped)]),
+            response("tool_use", [tool_use(SUBMIT_TOOL, statement, "tu_2")]),
+        ]
+    )
+    draft_ids, _result = draft_statement(portfolio, client, _meter())
+    assert len(draft_ids) == 3
+    assert len(client.requests) == 2
+    retry_prompt = client.requests[1]["messages"][0]["content"]
+    assert "JSON-encoded string" in retry_prompt
+
+
+def test_double_encoded_twice_rejected_and_audited(
+    portfolio: psycopg.Connection,
+) -> None:
+    statement = valid_statement(detect_signals(portfolio))
+    wrapped = {"sections": json.dumps(statement)}
+    client = FakeClient(
+        [
+            response("tool_use", [tool_use(SUBMIT_TOOL, wrapped)]),
+            response("tool_use", [tool_use(SUBMIT_TOOL, wrapped, "tu_2")]),
+        ]
+    )
+    with pytest.raises(MalformedAgentOutput):
+        draft_statement(portfolio, client, _meter())
+    with portfolio.cursor() as cur:
+        cur.execute("SELECT COUNT(*) FROM drafts")
+        drafts_row = cur.fetchone()
+        cur.execute(
+            "SELECT COUNT(*) FROM audit_log WHERE event_type = 'agent_output_rejected'"
+        )
+        audit_row = cur.fetchone()
+    assert drafts_row is not None and drafts_row[0] == 0
+    assert audit_row is not None and audit_row[0] == 1
 
 
 def test_bad_ref_twice_rejected_and_audited(portfolio: psycopg.Connection) -> None:

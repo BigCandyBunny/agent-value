@@ -102,6 +102,15 @@ def test_resolve_doc_ref(portfolio: psycopg.Connection) -> None:
     assert "media_report" in resolved and "Cerrado" in resolved
 
 
+def test_resolve_portfolio_summary_ref(portfolio: psycopg.Connection) -> None:
+    # Live regression: aggregate claims ("80 suppliers across 13 countries")
+    # had no citable ref, so the model cited real-but-irrelevant supplier
+    # rows. Portfolio-level facts now have their own resolvable source.
+    resolved = resolve_source(portfolio, "portfolio:summary")
+    assert resolved is not None
+    assert "80 suppliers" in resolved and "tier-2" in resolved
+
+
 def test_unresolvable_and_malformed_refs_are_none(
     portfolio: psycopg.Connection,
 ) -> None:
@@ -109,3 +118,4 @@ def test_unresolvable_and_malformed_refs_are_none(
     assert resolve_source(portfolio, "doc:") is None
     assert resolve_source(portfolio, "not a ref") is None
     assert resolve_source(portfolio, "invoice:123") is None
+    assert resolve_source(portfolio, "portfolio:everything") is None

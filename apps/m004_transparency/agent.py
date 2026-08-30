@@ -10,7 +10,6 @@ Author: Leif Naess
 
 import logging
 import uuid
-from collections import Counter
 from dataclasses import asdict
 from typing import Any
 
@@ -37,7 +36,9 @@ SYSTEM_PROMPT = (
     "statement via submit_draft with exactly three sections in order: "
     "organisation, risk_findings, measures. Every claim must carry "
     "source_refs copied verbatim from refs shown in tool output "
-    "(supplier:…, relation:…, doc:…) — never invent a ref. The "
+    "(supplier:…, relation:…, doc:…) — never invent a ref. Portfolio-level "
+    "aggregate claims (head counts, geography or sector spread) cite "
+    "portfolio:summary, not individual suppliers. The "
     "risk_findings section must cite evidence for every flagged supplier. "
     "Proposed measures are recommendations for the client to decide, not "
     "commitments. This is work-product support for the client's own "
@@ -59,18 +60,10 @@ def build_tools(conn: psycopg.Connection) -> list[ToolDef]:
     """
 
     def get_portfolio_summary_tool(tool_input: dict[str, Any]) -> str:
-        suppliers = store.list_suppliers(conn)
-        tiers = Counter(s.tier for s in suppliers)
-        countries = Counter(s.country for s in suppliers)
-        sectors = Counter(s.sector for s in suppliers)
-        return (
-            f"{len(suppliers)} suppliers: {tiers[1]} tier-1, {tiers[2]} tier-2. "
-            "Countries: "
-            + ", ".join(f"{c}×{n}" for c, n in countries.most_common())
-            + ". Sectors: "
-            + ", ".join(f"{s}×{n}" for s, n in sectors.most_common())
-            + "."
-        )
+        resolved = store.resolve_source(conn, "portfolio:summary")
+        if resolved is None:
+            return "the portfolio is empty"
+        return f"portfolio:summary | {resolved}"
 
     def get_risk_signals_tool(tool_input: dict[str, Any]) -> str:
         signals = detect_signals(conn)
@@ -138,7 +131,12 @@ def _run_validated(
     signals: list[RiskSignal],
     model: str,
 ) -> tuple[AgentResult[DueDiligenceStatement], list[StepCost]]:
-    """Run the loop; on a validation rejection, retry once with feedback."""
+    """Run the loop; on a rejected submission, retry once with feedback.
+
+    Both rejection layers get the same single retry: a schema failure
+    (live regression: the model submitted the whole statement as a
+    JSON-encoded string under "sections") and a claim-validation failure.
+    """
     spent: list[StepCost] = []
     prompt = _BASE_PROMPT
     for attempt in (1, 2):
@@ -146,9 +144,19 @@ def _run_validated(
             result = loop.run(prompt)
         except MalformedAgentOutput as exc:
             spent.extend(loop.last_steps)
-            logger.exception("statement submission malformed")
-            record_rejected_run(conn, "statement", str(exc), model, spent)
-            raise
+            logger.warning(
+                "statement submission malformed (attempt %d): %.300s", attempt, exc
+            )
+            if attempt == 2:
+                record_rejected_run(conn, "statement", str(exc), model, spent)
+                raise
+            prompt = (
+                f"{_BASE_PROMPT}\n\nYour previous submission did not match "
+                f"the submit_draft schema: {exc}. Submit the statement as a "
+                "JSON object with a top-level 'sections' array of section "
+                "objects — never as a JSON-encoded string."
+            )
+            continue
         spent.extend(loop.last_steps)
         try:
             validate_statement(conn, result.draft, signals)
