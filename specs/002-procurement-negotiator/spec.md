@@ -1,6 +1,6 @@
 # Sprint 002 — Imperative-Shell Procurement Negotiator
 
-Status: active   Updated: 2026-08-30
+Status: done   Updated: 2026-08-30
 
 ## Outcome
 
@@ -15,9 +15,9 @@ the winning bid; the audit trail shows every draft and every gate decision.
 - [x] Synthetic supplier registry (~50 vendors) with price, lead time, certifications, and an ESG/transparency flag modelled on Åpenhetsloven due-diligence status
 - [x] Shortage trigger → agent produces a ranked bid set with drafted outreach emails per vendor (drafts rendered, nothing sent)
 - [x] Gate invariant proven by test: no code path lets the agent mark a bid acceptable when the Postgres constraint check fails — including a test that feeds the agent a "great price, failed ESG" bid and asserts rejection
-- [ ] Negotiation-tree view shows parallel vendor threads with per-thread provenance
+- [x] Negotiation-tree view shows parallel vendor threads with per-thread provenance
 - [x] Reuses chassis HITL gate, audit logger, and seeder unchanged (any chassis change is logged here and back-ported)
-- [ ] pytest green; `docs/demos/002-procurement-negotiator.md` demo script ending on the mapped offer — procurement shadow pilot for one commodity class
+- [x] pytest green; `docs/demos/002-procurement-negotiator.md` demo script ending on the mapped offer — procurement shadow pilot for one commodity class
 
 ## Scope / non-goals
 
@@ -36,7 +36,7 @@ demo line is "the agent cannot buy from a supplier you couldn't defend under Åp
 - [x] Constraint gate + adversarial tests (bypass attempts)
 - [x] Agent loop: sourcing, drafting, ranking with output schemas
 - [x] Vue: shortage board, negotiation tree, bid comparison with gate verdicts
-- [ ] Demo script + offer one-pager
+- [x] Demo script + offer one-pager
 
 ## Verification
 
@@ -65,6 +65,11 @@ gate live.
   `assert_acceptable` at approval time — constraints can change between draft and decision, and
   the test tightens max price after sourcing and asserts the approval 409s with the draft still
   pending. Approving a draft with no gate-passing bid is 409; rejection reopens the shortage.
+- 2026-08-30 (close): Sprint closed, all criteria ticked. Demo script written around the
+  blocked-bid moment and the decision-time re-check; it closes on the 4–6-week procurement
+  shadow pilot and carries the "model behaviour is not a control; a database constraint is"
+  line as the anchor answer. Elapsed sprint time: one day of sessions on the 001 chassis —
+  itself a pitch data point (second app materially cheaper than the first).
 - 2026-08-30 (live): Two measured runs on claude-sonnet-5. First run (~25 s, 2 calls,
   0.3503 NOK): the model read constraints first and proposed only compliant bids — correct
   procurement behaviour, but the gate's blocked-bid demo moment never fired. Prompt line added:
