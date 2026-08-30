@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Agentic Era — Nordic Brief</title>
+<style>
+  :root {
+    --ink: #1f2933; --ink-2: #3e4c59; --muted: #7b8794;
+    --accent: #1565c0; --rule: #e4e9ee; --surface: #ffffff; --ground: #f7f9fa;
+    --warn-bg: #fff7e6; --warn-edge: #e0a800; --demo-bg: #eef4fb; --demo-edge: #1565c0;
+  }
+  body {
+    margin: 0; background: var(--ground); color: var(--ink);
+    font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 880px; margin: 0 auto; padding: 2.5rem 1.5rem 4rem; }
+  header.doc { border-bottom: 3px solid var(--accent); margin-bottom: 1.5rem; padding-bottom: 1rem; }
+  h1 { font-size: 1.7rem; margin: 0 0 0.4rem; }
+  .subtitle { color: var(--muted); margin: 0; }
+  section { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px;
+            padding: 1.4rem 1.7rem; margin-bottom: 1.4rem; }
+  h2 { font-size: 1.15rem; margin: 0 0 0.3rem; color: var(--accent); }
+  .headline { font-weight: 600; color: var(--ink); margin: 0.2rem 0 0.9rem; }
+  ul { margin: 0.5rem 0; padding-left: 1.3rem; }
+  li { margin-bottom: 0.35rem; }
+  table { border-collapse: collapse; width: 100%; margin: 0.8rem 0; font-size: 0.9rem; }
+  th, td { border: 1px solid var(--rule); padding: 0.45rem 0.6rem; text-align: left; vertical-align: top; }
+  th { background: var(--ground); font-weight: 600; }
+  .table-scroll { overflow-x: auto; }
+  .callout { border-left: 4px solid; border-radius: 6px; padding: 0.7rem 1rem; margin: 0.9rem 0; font-size: 0.92rem; }
+  .verify { background: var(--warn-bg); border-color: var(--warn-edge); }
+  .demo { background: var(--demo-bg); border-color: var(--demo-edge); }
+  .demo strong:first-child { color: var(--accent); }
+  .kpi { font-variant-numeric: tabular-nums; font-weight: 600; }
+  footer { color: var(--muted); font-size: 0.85rem; margin-top: 2rem; }
+  @media print { body { background: white; } section { border: none; padding: 0.5rem 0; } }
+</style>
+</head>
+<body>
+<main>
+
+<header class="doc">
+  <h1>The Agentic Era — a brief for Nordic decision makers</h1>
+  <p class="subtitle">Basis for the NotebookLM presentation · audience: CEO, CFO, CTO, IS/T,
+  control-room operators · every section underpinned by one of five working demos ·
+  all demo figures measured on our own runs (Claude Sonnet, 2026-08-30, FX 10.4 USD/NOK)</p>
+</header>
+
+<div class="callout verify">
+  <strong>Source hygiene, stated up front.</strong> The original notes were chatbot research
+  output. Three things could not be verified and are labelled below: (a) the “Marco van Hurne /
+  Eigenvector / PASF” material — verify the person, affiliation and the zone framework against
+  primary sources before naming him on a slide; (b) startup-count statistics — the notes contain
+  none; (c) Stripe–OpenRouter deal terms — add from press coverage. What <em>is</em> verifiable:
+  the Stabell &amp; Fjeldstad value-configuration framework, Åpenhetsloven (in force since 2022),
+  the EU AI Act, and everything our demos measure.
+</div>
+
+<section>
+  <h2>1 · The canary: Stripe acquires OpenRouter</h2>
+  <p class="headline">When a payments incumbent buys AI-model routing infrastructure, the
+  agentic economy has moved from experiment to plumbing.</p>
+  <ul>
+    <li>The signal is not the deal but who made it: an incumbent that owns transaction rails
+      buying the layer that routes AI-agent traffic to models. Incumbents are no longer piloting
+      agents; they are buying the toll roads agents will drive on.</li>
+    <li>For a Nordic SME/enterprise: the window in which “wait and see” was defensible is
+      closing at acquisition speed, not standards-committee speed.</li>
+    <li><em>Add deal figures and date from press sources — deliberately unverified here.</em></li>
+  </ul>
+  <div class="callout demo"><strong>Demo underpinning.</strong> The whole suite is the
+  counter-move: five working agentic applications built by one person on one shared chassis, in
+  days not quarters, at model costs of <span class="kpi">0.08–0.50 NOK</span> per unit of work.
+  The pace the acquisition signals is a pace a small, disciplined team can actually match.</div>
+</section>
+
+<section>
+  <h2>2 · The attackers: startups versus incumbent SMEs and enterprises</h2>
+  <p class="headline">Startups and incumbents will deploy the same agentic patterns with
+  opposite architectures — speed versus defense.</p>
+  <div class="table-scroll"><table>
+    <tr><th>Dimension</th><th>Startup archetype</th><th>Incumbent archetype</th></tr>
+    <tr><td>Agent autonomy</td><td>High — executes directly via APIs</td>
+        <td>Low/banded — proposes; humans sign off</td></tr>
+    <tr><td>Data strategy</td><td>Public and scraped</td>
+        <td>Proprietary and siloed (ERP, SCADA)</td></tr>
+    <tr><td>Failure tolerance</td><td>Fail forward</td>
+        <td>Zero tolerance — physical, legal, financial ruin</td></tr>
+  </table></div>
+  <ul>
+    <li>The startup uses agents to avoid hiring a workforce; the incumbent uses agents to
+      protect one — and to protect the moat: uptime, compliance, union relations, installed base.</li>
+    <li>The incumbent’s real risk is not “AI replaces us” but an attacker running the startup
+      column against a defender who has not yet built the incumbent column.</li>
+    <li><em>Nordic startup-count statistics: insert from your own sources.</em></li>
+  </ul>
+  <div class="callout demo"><strong>Demo underpinning.</strong> All five demos are deliberately
+  the <strong>incumbent column</strong>: every agent proposes, a human dispatches; nothing
+  external is ever sent; every action is audited with its cost. Demo 002 is the sharpest
+  illustration — the agent ranks the cheapest offer first and a deterministic gate blocks it for
+  ESG non-compliance, reason stated. Model behaviour is not a control; a database constraint is.</div>
+</section>
+
+<section>
+  <h2>3 · Value creation: Value Shops and Value Networks to integrated agentic models</h2>
+  <p class="headline">Where agentic AI creates value depends on your value configuration — and
+  the five demos cover the full map.</p>
+  <ul>
+    <li><strong>Value Shops</strong> (Stabell &amp; Fjeldstad) solve unique problems by
+      mobilizing expertise iteratively — consultancies, custom manufacturing, R&amp;D. Agentic
+      value: faster diagnosis, cited expertise, bespoke drafts. KPI: quality of solution.</li>
+    <li><strong>Value Networks</strong> connect nodes at scale — grids, logistics, platforms.
+      Agentic value: synchronization, standardized gatekeeping, throughput. KPI: efficiency,
+      latency, uptime.</li>
+    <li>The modern integrated model is hybrid — shop-style diagnosis at the core, network-style
+      distribution at the edge — with Nordic specifics on top: value-in-use co-creation with
+      skilled operators, flat-hierarchy consensus tooling, ESG as a primary metric beside cost.</li>
+  </ul>
+  <div class="table-scroll"><table>
+    <tr><th>Demo</th><th>Configuration it exemplifies</th></tr>
+    <tr><td>001 Maintenance</td><td>Value Shop diagnosis: cited root-cause hypothesis per asset,
+        technician co-signs</td></tr>
+    <tr><td>002 Procurement</td><td>Value Network gatekeeping: standardized admissibility
+        enforced across suppliers</td></tr>
+    <tr><td>003 Strategy Simulator</td><td>Shop-style bespoke analysis on network-grade
+        determinism (5,000-path Monte Carlo, 0.08 NOK, bit-identical reruns)</td></tr>
+    <tr><td>004 Transparency Auditor</td><td>Network-wide protocol enforcement over an
+        80-supplier portfolio, per-claim evidence</td></tr>
+    <tr><td>005 Knowledge Capture</td><td>Hybrid: shop architecture (diagnose what the veteran
+        knows) with network distribution (every technician can query it)</td></tr>
+  </table></div>
+</section>
+
+<section>
+  <h2>4 · The implementation discipline: the zone model for agentic suitability</h2>
+  <p class="headline">Only a minority of process steps belong to autonomous agents — pick the
+  low-risk zones, and put governance inside the agent, not after it.</p>
+  <div class="callout verify"><strong>Attribution unverified.</strong> The notes credit a
+  “Marco van Hurne” (Eigenvector, “Process Automation Suitability Framework”, “only 27% of
+  process steps suitable”, Zones I–II). Verify before citing on a slide. The engineering claims
+  themselves are sound and match our build experience.</div>
+  <ul>
+    <li><strong>The multi-agent reliability trap:</strong> chaining agents compounds failure —
+      three 95%-reliable agents yield ~85% system reliability. Stacking reliable pieces does not
+      give a reliable whole.</li>
+    <li><strong>Pre-inference beats post-hoc governance:</strong> validate inside the execution
+      path, before actions — not with a separate “auditor agent” cleaning up afterwards.</li>
+    <li><strong>Zone discipline:</strong> hand agents the low-risk, high-repetition,
+      low-compliance-variance steps first; keep high-stakes judgment with humans.</li>
+  </ul>
+  <div class="callout demo"><strong>Demo underpinning.</strong> The suite is the zone model
+  implemented. We rejected the notes’ “Tri-Agent Architecture” and built one agent per task
+  inside a deterministic shell: schema enforcement at the API level (the model cannot emit a
+  malformed shape), validators that reject any uncited claim or non-engine number before
+  rendering, and human sign-off as the only path to a state change. Our validators rejected our
+  own model repeatedly during development — every rejection is in the sprint specs with a
+  regression test. Pre-inference governance as practice, not slideware.</div>
+</section>
+
+<section>
+  <h2>5 · The change process: rebuilding business processes in an agentic era</h2>
+  <p class="headline">Don’t automate the old workflow — collapse it, then let the agent earn
+  autonomy in stages.</p>
+  <ul>
+    <li><strong>Agentic process redesign, honestly stated:</strong> the legacy chain (ticket →
+      review → RFP → legal → finance → PO, weeks) collapses to minutes — but only for the steps
+      that pass the zone test. The shift that survives scrutiny: human-managed becomes
+      AI-managed / human-overseen; linear becomes parallel; variable headcount cost becomes
+      marginal compute cost.</li>
+    <li><strong>The Trust Horizon</strong> is the change process an organization can accept:
+      <em>Shadowing</em> (agent observes, zero risk) → <em>Recommendation</em> (agent prepares
+      complete work products; a human presses the button) → <em>Guardrailed autonomy</em>
+      (after a measured accuracy record, low-risk actions inside hard-coded limits).</li>
+    <li><strong>The Nordic overlay:</strong> worker autonomy and psychological safety are
+      non-negotiable. The agent is a co-pilot that makes the skilled operator’s knowledge more
+      valuable — never a supervisor measuring them.</li>
+  </ul>
+  <div class="callout demo"><strong>Demo underpinning.</strong> All five demos sit deliberately
+  at stage 2 — complete, cited work products behind an approval gate — and the meta-story is the
+  change-process evidence: one person, five production-quality apps, one chassis, one day of
+  build sessions each, with a live cost meter in every header so the CFO watches the
+  marginal-cost claim be true in real time (a full five-demo rehearsal costs about
+  <span class="kpi">2 NOK</span>). Demo 003 shows the executive end state: a board question in
+  plain language, a deterministic engine doing the arithmetic, the same answer to the last øre
+  on every rerun.</div>
+</section>
+
+<section>
+  <h2>6 · The regulator is already in the room</h2>
+  <p class="headline">In the Nordics, compliance is not the obstacle to agentic AI — it is the
+  first profitable use case.</p>
+  <ul>
+    <li><strong>Åpenhetsloven</strong> (Norwegian Transparency Act, in force): larger Norwegian
+      companies must publish annual supply-chain due-diligence statements. Recurring, dated,
+      budgeted pain.</li>
+    <li><strong>EU AI Act:</strong> risk-based obligations landing on exactly these systems;
+      auditability and human oversight are legal requirements, not preferences.</li>
+    <li><strong>GDPR + works-council reality:</strong> any system that could read as employee
+      surveillance dies in a Nordic organization. Design decides deployability: knowledge about
+      assets, never metrics about people.</li>
+    <li><strong>The strategic inversion:</strong> the provenance machinery regulators demand is
+      what makes agents trustworthy enough to use at all. Build the audit trail first and you
+      satisfy both.</li>
+  </ul>
+  <div class="callout demo"><strong>Demo underpinning.</strong> Demo 004 drafts the
+  Åpenhetsloven statement with every sentence carrying a source reference that resolves live
+  against the data — a claim without evidence is structurally unable to render — plus
+  per-section human sign-off and DRAFT watermarks (<span class="kpi">~0.5 NOK</span> per
+  statement; 5/5 planted risks surfaced, recall proven by test). Demo 005 answers the
+  works-council question by construction: voluntary interviews, no individual metrics, refusal
+  instead of invented procedures. Every demo ships the expandable provenance panel — which
+  data, which prompts, which tool calls, at what cost — that a Nordic technical buyer and an
+  AI-Act auditor will both ask for.</div>
+</section>
+
+<section>
+  <h2>Appendix · the five demos in one table</h2>
+  <div class="table-scroll"><table>
+    <tr><th>#</th><th>Demo</th><th>Pattern proven</th><th>Measured cost / speed</th><th>Mapped offer</th></tr>
+    <tr><td>001</td><td>Shadow Maintenance Planner</td><td>Cited drafts + HITL gate, safety step first</td>
+        <td class="kpi">0.39–0.49 NOK/draft · ~19 s</td><td>Shadow-agent pilot on one asset class</td></tr>
+    <tr><td>002</td><td>Procurement Negotiator</td><td>Deterministic gate over agent proposals; re-checked at approval</td>
+        <td class="kpi">0.35–0.41 NOK/proposal · ~25 s</td><td>Imperative-shell procurement pilot</td></tr>
+    <tr><td>003</td><td>Strategy Simulator</td><td>LLM parameterizes, engine computes; bit-identical reruns</td>
+        <td class="kpi">0.08 NOK/simulation · ~6 s</td><td>Half-day strategy stress-test workshop</td></tr>
+    <tr><td>004</td><td>Transparency Auditor</td><td>Claim-with-source statements, per-section sign-off</td>
+        <td class="kpi">~0.5 NOK/statement · ~25 s</td><td>Åpenhetsloven readiness review, fixed price, 2 weeks</td></tr>
+    <tr><td>005</td><td>Knowledge Capture</td><td>Cited Q&amp;A with structural refusal; gap → interview agenda</td>
+        <td class="kpi">~0.2 NOK/ingest · ~0.1 NOK/answer</td><td>Knowledge-capture pilot for one crew</td></tr>
+  </table></div>
+  <p><strong>Cut from the source notes, and why:</strong> the generic use-case catalogues (lab
+  assistants, education co-pilots, self-healing codebases — not our market, not our
+  credibility), the Tri-Agent architecture (rejected on the reliability argument in section 4),
+  tool-vendor name-dropping (we build on a deliberately minimal stack, which is part of the
+  pitch), and all chatbot filler.</p>
+</section>
+
+<footer>agent-value · docs/agentic-era-brief.html · figures measured 2026-08-30 · synthetic
+data throughout; nothing in the demos sends anything externally</footer>
+
+</main>
+</body>
+</html>
