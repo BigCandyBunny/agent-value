@@ -1,6 +1,6 @@
 # Sprint 003 — Strategy Simulator (NL in, deterministic Monte Carlo out)
 
-Status: active   Updated: 2026-08-30
+Status: done   Updated: 2026-08-30
 
 ## Outcome
 
@@ -15,8 +15,8 @@ seeded numpy Monte Carlo engine. Re-running the same query reproduces the same n
 - [x] NL query → Pydantic scenario object (shock variable, magnitude, horizon, scope); ambiguous queries produce a clarifying question, not a guess
 - [x] Monte Carlo engine (numpy, ≥5,000 paths, fixed seed) computes distributions; a repeated identical query yields bit-identical statistics
 - [x] Test proving no numeric in the UI originates from LLM text — narration is generated *from* the engine output and every figure in it is cross-checked against engine values
-- [ ] Side-by-side view: baseline vs simulated margins, sensitivity tornado, downloadable summary
-- [ ] pytest green; `docs/demos/003-strategy-simulator.md` demo script ending on the mapped offer — half-day strategy stress-test workshop on the client's own cost model
+- [x] Side-by-side view: baseline vs simulated margins, sensitivity tornado, downloadable summary
+- [x] pytest green; `docs/demos/003-strategy-simulator.md` demo script ending on the mapped offer — half-day strategy stress-test workshop on the client's own cost model
 
 ## Scope / non-goals
 
@@ -36,7 +36,7 @@ solver does the math." Engine first (pure, tested), extraction second, narration
 - [x] NL → scenario extraction with clarification path + tests
 - [x] Narration generator with figure cross-check + tests
 - [x] Vue: query box, distribution/sensitivity charts, baseline comparison
-- [ ] Demo script + offer one-pager
+- [x] Demo script + offer one-pager
 
 ## Verification
 
@@ -45,6 +45,10 @@ show the clarification path.
 
 ## Decisions & learnings (living log)
 
+- 2026-08-30 (close): Sprint closed, all criteria ticked. Demo script leads with the
+  no-LLM-arithmetic contract, uses the validator-vs-model war story as the trust proof, and
+  closes on the half-day stress-test workshop with a keep-the-results-either-way exit. Third app
+  on the chassis, one day of sessions.
 - 2026-08-30 (live): The live model broke the design four ways before succeeding, each fixed with
   a regression test — this log entry is demo material. (1) The XOR extraction schema (scenario |
   clarification in one object) made Sonnet nest the payload; replaced with a flat Scenario submit
