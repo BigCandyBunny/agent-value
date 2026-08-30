@@ -1,6 +1,6 @@
 # Sprint 003 — Strategy Simulator (NL in, deterministic Monte Carlo out)
 
-Status: draft   Updated: 2026-08-30
+Status: active   Updated: 2026-08-30
 
 ## Outcome
 
@@ -11,10 +11,10 @@ seeded numpy Monte Carlo engine. Re-running the same query reproduces the same n
 
 ## Acceptance criteria
 
-- [ ] Synthetic company model: two plants with energy contracts, cost structure, and P&L, seeded
+- [x] Synthetic company model: two plants with energy contracts, cost structure, and P&L, seeded
 - [ ] NL query → Pydantic scenario object (shock variable, magnitude, horizon, scope); ambiguous queries produce a clarifying question, not a guess
-- [ ] Monte Carlo engine (numpy, ≥5,000 paths, fixed seed) computes distributions; a repeated identical query yields bit-identical statistics
-- [ ] Test proving no numeric in the UI originates from LLM text — narration is generated *from* the engine output and every figure in it is cross-checked against engine values
+- [x] Monte Carlo engine (numpy, ≥5,000 paths, fixed seed) computes distributions; a repeated identical query yields bit-identical statistics
+- [x] Test proving no numeric in the UI originates from LLM text — narration is generated *from* the engine output and every figure in it is cross-checked against engine values
 - [ ] Side-by-side view: baseline vs simulated margins, sensitivity tornado, downloadable summary
 - [ ] pytest green; `docs/demos/003-strategy-simulator.md` demo script ending on the mapped offer — half-day strategy stress-test workshop on the client's own cost model
 
@@ -31,10 +31,10 @@ solver does the math." Engine first (pure, tested), extraction second, narration
 
 ## Tasks
 
-- [ ] Company/cost model schema + seeder
-- [ ] Monte Carlo engine + property tests (seed reproducibility, moment sanity)
-- [ ] NL → scenario extraction with clarification path + tests
-- [ ] Narration generator with figure cross-check + tests
+- [x] Company/cost model schema + seeder
+- [x] Monte Carlo engine + property tests (seed reproducibility, moment sanity)
+- [x] NL → scenario extraction with clarification path + tests
+- [x] Narration generator with figure cross-check + tests
 - [ ] Vue: query box, distribution/sensitivity charts, baseline comparison
 - [ ] Demo script + offer one-pager
 
@@ -45,6 +45,16 @@ show the clarification path.
 
 ## Decisions & learnings (living log)
 
+- 2026-08-30: Sprint started; engine + extraction + narration guard built TDD (14 engine property
+  tests: bit-identical seeds, zero-magnitude == baseline exactly via shared normal draws with the
+  mean pinned to 1+magnitude, hedging dampens the shock, scope isolates plants, tornado is the
+  isolated per-variable effect with others deterministic). Extraction submits either a Scenario
+  or a clarification_question — a Pydantic XOR validator makes "both" malformed. Narration guard:
+  numeric tokens parsed (Norwegian/English formats, MNOK/kNOK/percent scales) and each must
+  match an engine figure within 0.5% or be a structural integer ≤ 12. Wiring test immediately
+  caught a real gap: the exec's own scenario inputs ("40%") must be quotable — allowed set now
+  includes scenario parameters, not just engine outputs. The stored result is asserted equal to
+  a direct engine run: the model contributed parameters only.
 - 2026-08-30: LLM-as-parameterizer, never LLM-as-calculator, elevated to the sprint's headline —
   it is the strongest trust argument in the whole suite for a technical Nordic buyer and matches
   the source notes' own "don't let the LLM guess the math" aside, which they then bury.
