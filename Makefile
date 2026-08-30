@@ -6,6 +6,9 @@ demo: ## start Postgres, app-001 backend (:8001) and frontend (:5173)
 demo002: ## start Postgres, app-002 backend (:8002) and frontend (:5173)
 	./scripts/demo.sh procurement
 
+demo003: ## start Postgres, app-003 backend (:8003) and frontend (:5173)
+	./scripts/demo.sh simulator
+
 db:
 	docker compose up -d --wait
 

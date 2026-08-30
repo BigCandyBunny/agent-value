@@ -55,6 +55,12 @@ show the clarification path.
   caught a real gap: the exec's own scenario inputs ("40%") must be quotable — allowed set now
   includes scenario parameters, not just engine outputs. The stored result is asserted equal to
   a direct engine run: the model contributed parameters only.
+- 2026-08-30: API layer (`/api/plants`, `/api/simulate`, `/api/simulations` history + common
+  router; `make demo003` on port 8003). The 502 path is tested to leak nothing of a rejected
+  narration; repeated identical queries return identical statistics through the full HTTP stack.
+  TDD miss to flag: api.py was written before test_api003.py (tests followed in the same slice
+  and caught two test-side bugs). The clarification flow surfaces as kind=clarification with the
+  question — no engine run, no simulation row.
 - 2026-08-30: LLM-as-parameterizer, never LLM-as-calculator, elevated to the sprint's headline —
   it is the strongest trust argument in the whole suite for a technical Nordic buyer and matches
   the source notes' own "don't let the LLM guess the math" aside, which they then bury.
