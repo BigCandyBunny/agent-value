@@ -1,0 +1,79 @@
+# Sprint 001 — Shadow Maintenance Planner + shared chassis
+
+Status: active   Updated: 2026-08-30
+
+## Outcome
+
+A prospect watches a live local demo: synthetic vibration/temperature telemetry on a fleet of
+rotating equipment degrades, an anomaly fires, and the agent drafts a complete work order — root
+cause hypothesis, repair steps citing the (synthetic) equipment manual, parts list — which the
+human approves or rejects from a HITL gate with the full provenance trail expanded. This sprint
+also delivers the chassis every later sprint reuses.
+
+## Acceptance criteria
+
+- [ ] One command (`make demo` or `uv run demo`) seeds Postgres with deterministic synthetic data and serves backend + frontend locally
+- [ ] Synthetic telemetry generator produces physically plausible degradation curves (bearing wear → vibration harmonics, seal wear → temperature drift), seeded and reproducible
+- [ ] Threshold breach triggers the agent; the drafted work order cites specific telemetry windows and manual sections (provenance panel shows retrieved chunks + prompt)
+- [ ] Approve/reject gate: no work-order state change and no downstream artifact without an explicit human approve; every decision writes an audit row
+- [ ] Agent output is Pydantic-validated; a malformed model response is rejected and logged, never rendered
+- [ ] Chassis components (HITL gate, provenance panel, audit logger, data seeder, cost meter) live in a shared package importable by later sprints
+- [ ] Live cost meter: every agent draft displays its model cost in NOK (from `response.usage` token counts × current list prices), and a per-session running total is visible in the UI
+- [ ] pytest green: schema validation, trigger logic, gate invariant (side-effect impossible pre-approval)
+- [ ] `docs/demos/001-shadow-maintenance.md`: 10-minute demo script ending on the mapped offer — 2-week Process Suitability Assessment → 6-week shadow-agent pilot
+
+## Scope / non-goals
+
+- In: chassis + one vertical demo, English UI with Norwegian-flavoured asset data
+- Out: real SCADA/ERP integration, mobile UI, multi-language, model fine-tuning, auth
+
+## Approach
+
+Monorepo layout: `chassis/` (Python package + Vue component lib), `apps/001_maintenance/`.
+Telemetry synthesis in numpy from simple degradation models — this is the credibility centrepiece
+for a process-industry audience, so it gets real physics, not random walks. Manual corpus: 5–10
+synthetic equipment-manual excerpts in Postgres/pgvector. Agent loop: single agent, three tool
+calls (query telemetry, retrieve manual, check parts stock), one Pydantic-schema'd draft out.
+
+## Tasks
+
+- [ ] Chassis: Postgres schema (assets, telemetry, drafts, decisions, audit), seeder, agent-step logger
+- [ ] Telemetry generator with degradation models + tests
+- [ ] Agent loop with tool definitions and output schema + tests
+- [ ] Vue: fleet view, split-screen asset view (telemetry left, draft right), HITL gate, provenance panel
+- [ ] Demo script + offer one-pager
+
+## Verification
+
+`make demo`, walk the demo script end-to-end; run pytest; kill the model key mid-demo to show the
+malformed-output path fails safe.
+
+## Decisions & learnings (living log)
+
+- 2026-08-30: Sprints run sequentially on one chassis, not as five parallel builds — a one-person
+  consultancy cannot maintain five stacks, and "one person, five apps, one chassis" is itself the
+  sales evidence. Chassis cost lands here, so 001 is the longest sprint by design.
+- 2026-08-30: Direct `anthropic` SDK instead of LangGraph/CrewAI (source notes proposed both plus
+  AutoGen): single-agent loops with schema-validated steps need no orchestrator, and every removed
+  dependency is one fewer probabilistic seam — the van Hurne compounding-reliability critique in
+  the source notes argues for this, not for more framework.
+- 2026-08-30: `Eigenwise/atomic-agents` assessed as an alternative (compatible: Instructor+Pydantic,
+  schema-in/schema-out, deterministic chaining) and rejected — its value to us is a ~150–200 LOC
+  schema-validated call wrapper we'd rather own, and its Instructor layer mediates native Anthropic
+  features (structured outputs, caching, thinking) and adds a debug hop during live demos. Decision
+  confirmed by Leif.
+- 2026-08-30: Cost meter added to the chassis: each draft shows its model cost in NOK from
+  `response.usage`, plus a session running total. Rationale: API cost was raised as a possible
+  showstopper; the measured answer (öre per drafted work order) is stronger shown live in the UI
+  than argued in a slide — it pre-empts the objection in the room.
+- 2026-08-30: Sprint started. Package dir is `apps/m001_maintenance/` (spec said
+  `apps/001_maintenance/` — a leading digit is not importable). uv-managed Python 3.13.12.
+- 2026-08-30: Telemetry v1 models the vibration RMS *envelope* (defect adds in quadrature with
+  baseline, exponential growth), not spectral harmonics. Enough for the demo's trend view; only
+  synthesize frequency content if the UI grows a spectrum panel — do not tick the telemetry
+  criterion until that wording is resolved (implement or reword).
+- 2026-08-30: Agent-facing schemas use `extra="forbid"` — a model response carrying an
+  `approved: true` field is rejected at validation, so the HITL gate invariant starts in the
+  schema, not the UI. Regression test covers it (`test_unexpected_extra_field_raises`).
+- 2026-08-30: FX rate for the cost meter is a required argument, never a hardcoded default — a
+  baked-in stale USD→NOK rate would display wrong prices with full confidence.
