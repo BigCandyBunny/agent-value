@@ -6,20 +6,14 @@ Image: `Safe_AI_for_Nordic_Enterprise.png` (repo root, 2752×1536 landscape — 
 
 Safe, Auditable Agentic AI for Nordic Enterprise
 
-## Text (the agent flow)
+## Text (the agent flow, < 500 chars)
 
-Five working agentic demos on one shared chassis — maintenance planning, procurement,
-strategy simulation, Åpenhetsloven due diligence, and operator knowledge capture.
-
-Every one runs the same flow: the agent proposes → deterministic gates check the proposal in
-code the prompt cannot talk its way past → a human approves → only then does anything dispatch.
-Full provenance on screen: which data, which retrieved chunks, which prompt produced the draft.
-
-Marginal model cost per unit of work: 0.08–0.50 NOK. The path to production is the Trust
-Horizon: shadow → recommend → guardrailed autonomy, each step earned against a measured
-accuracy record.
-
-Live at www.justresults.no — the suite row expands to the full system overview.
+Five agentic demos, one chassis: maintenance planning, procurement, strategy simulation,
+Åpenhetsloven due diligence, operator knowledge capture. One flow: the agent proposes →
+deterministic gates check it in code the prompt cannot talk past → a human approves → only
+then does anything dispatch. Provenance on screen: which data, which chunks, which prompt.
+Marginal cost 0.08–0.50 NOK per unit of work. Trust Horizon: shadow → recommend → guardrailed
+autonomy. Live at www.justresults.no.
 
 ## Steps (your browser)
 
