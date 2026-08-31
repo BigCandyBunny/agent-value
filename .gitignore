@@ -11,3 +11,4 @@ dist/
 .DS_Store
 .demo/
 .claude/hooks/GUARD_OFF
+/*.png
