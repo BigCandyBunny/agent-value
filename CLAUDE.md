@@ -1,6 +1,7 @@
 @~/.claude/house/sdd.md
 @~/.claude/house/git.md
 @~/.claude/house/python.md
+@~/.claude/house/enforcement.md   the hooks behind .claude/guard.toml
 
 # agent-value — five agentic demo apps for the Nordic consultancy pitch
 
