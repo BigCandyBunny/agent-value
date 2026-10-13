@@ -1,3 +1,22 @@
 [spec]
 dir = "specs"
 exempt = ["*.md", "specs/*", "tests/*", "test_*.py", ".claude/*", ".gitignore"]
+
+# The rest of the declaration, added 2026-10-13. Since that day guard.py refuses
+# a guard.toml that leaves a section out: a missing section switched its hook
+# off silently, and this file had been [spec]-only. See ~/.claude/house/enforcement.md.
+
+[tdd]
+# The five apps and the shared chassis. The frontend is TypeScript, which the
+# tdd hook does not guard.
+source = ["apps", "chassis"]
+
+[review]
+# `git push` carrying any of these needs a FINISHED review this session.
+# vue-adversary counts as well as adversary: the frontend is Vue 3.
+paths = ["apps/*", "chassis/*", "frontend/src/*"]
+agents = ["adversary", "vue-adversary"]
+
+[off]
+# A section this repo does without, and why. Delete the line to opt back in.
+ci = "no pre-push gate yet: `make gate` exists but starts Postgres through docker compose, no workflow runs it, and it was not run when this was written (bb has no docker). Wire it with /ci-standard from vm-428, then declare [ci] gate"
